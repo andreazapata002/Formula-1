@@ -75,7 +75,8 @@ ORDER BY r.date DESC
 
 -- From 2006 to current year, F1 has had four regulation changes.
 -- Regulation changes are exciting for fans because no one knows which drivers or teams (AKA: constructors) will come out on top.
--- The query below is creating a view 
+-- The query below is creating a view to plug into additional queries. The race table is sort of "the heart" of this database.
+-- By assigning eras to the raceIds through different time ranges, we can join the view and add it to the WHERE clause to see specific eras.
 
 DROP VIEW IF EXISTS vRegulationEras
 
@@ -85,11 +86,24 @@ CREATE VIEW vRegulationEras AS
 SELECT
     raceId,
     year,
-    CASE WHEN
-        year =< 2006 AND year =< 2013 THEN 1
-        year =< 2014 AND year =< 2021 THEN 2
-        year =< 2022 AND year =< 2025 THEN 3
-        year =< 2006 AND year =< 2013 THEN 4
+    CASE 
+        WHEN year <= 2006 AND year <= 2013 THEN 1
+        WHEN year <= 2014 AND year <= 2021 THEN 2
+        WHEN year <= 2022 AND year <= 2025 THEN 3
+        ELSE 4
+    END AS era_num,
+    CASE
+        WHEN year <= 2006 AND year <= 2013 THEN 'V8 Engine'
+        WHEN year <= 2014 AND year <= 2021 THEN 'Turbo Hybrid V6'
+        WHEN year <= 2022 AND year <= 2025 THEN 'Ground Effect Chassis'
+        ELSE 'Mario Kart' 
+    END AS era_name
+        -- Top drivers such as Verstappen have joked that the current regulations remind them of Mario Kart boost mushrooms.
+        -- We'll go with that name for era 4.
+        -- The actual term is "Active Aero".
+    FROM races;
+
+GO
 
 -- Query ideas:
     --1 Top bad drivers: Which drivers had the most crashes and spins?
@@ -99,3 +113,4 @@ SELECT
     --5 Worst circuits by driver: Analyze which circuits do specific drivers perform worse in.
     --6 Races accross the world: Use the geographical data from the circuits table to show a map (if DBcode has that capability).
     --7 Pit stops
+    --8 HAM VER BOT dominance: Analyze how many GPs did this famous trio take the podium. 
