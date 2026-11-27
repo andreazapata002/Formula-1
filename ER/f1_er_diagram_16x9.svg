@@ -1,0 +1,705 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <style>
+      text { font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif; }
+      .mono { font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace; }
+    </style>
+  </defs>
+
+  <rect width="1920" height="1080" fill="#F8FAFC"/>
+  <!-- Header Bar -->
+  <rect x="0" y="0" width="1920" height="64" fill="#0F172A"/>
+  <text x="28" y="30" fill="#F8FAFC" font-size="20" font-weight="700">Formula 1 (2006–2026) Azure SQL Database — Entity-Relationship Diagram</text>
+  <text x="28" y="50" fill="#94A3B8" font-size="12.5">Crow's Foot Notation  •  14 Tables  •  23 Foreign Keys  •  523,549 Total Rows (CAP 2761C Intermediate Analytics)</text>
+  <!-- Group Pills in Header -->
+  <g transform="translate(1285, 20)">
+    <rect x="0" y="0" width="136" height="24" rx="12" fill="#1E40AF"/><text x="68" y="16" fill="#FFFFFF" font-size="11.5" font-weight="600" text-anchor="middle">Lookup Dimensions (5)</text>
+    <rect x="148" y="0" width="126" height="24" rx="12" fill="#0F766E"/><text x="211" y="16" fill="#FFFFFF" font-size="11.5" font-weight="600" text-anchor="middle">Central Hub: races</text>
+    <rect x="286" y="0" width="144" height="24" rx="12" fill="#5B21B6"/><text x="358" y="16" fill="#FFFFFF" font-size="11.5" font-weight="600" text-anchor="middle">Race &amp; Session Facts (5)</text>
+    <rect x="442" y="0" width="165" height="24" rx="12" fill="#B45309"/><text x="524.5" y="16" fill="#FFFFFF" font-size="11.5" font-weight="600" text-anchor="middle">Standings &amp; Summaries (3)</text>
+  </g>
+
+  <!-- Relationships (Crow's Foot) -->
+  <g id="relationships">
+    <!-- seasons.year -> races.year -->
+    <path d="M 960.0 160.0 L 960.0 244.0" fill="none" stroke="#475569" stroke-width="1.8" stroke-opacity="0.82"/>
+    <line x1="966.0" y1="167.0" x2="954.0" y2="167.0" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+    <line x1="966.0" y1="172.0" x2="954.0" y2="172.0" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+    <line x1="960.0" y1="232.0" x2="953.5" y2="244.0" stroke="#475569" stroke-width="1.9" stroke-linecap="round"/>
+    <line x1="960.0" y1="232.0" x2="966.5" y2="244.0" stroke="#475569" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="960.0" cy="226.5" r="4.2" fill="#FFFFFF" stroke="#475569" stroke-width="1.9"/>
+    <!-- circuits.circuitId -> races.circuitId -->
+    <path d="M 704.0 769.0 L 786.0 769.0 Q 792.0 769.0 792.0 763.0 L 792.0 343.0 Q 792.0 337.0 798.0 337.0 L 820.0 337.0" fill="none" stroke="#475569" stroke-width="1.8" stroke-opacity="0.82"/>
+    <line x1="711.0" y1="763.0" x2="711.0" y2="775.0" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+    <line x1="716.0" y1="763.0" x2="716.0" y2="775.0" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+    <line x1="808.0" y1="337.0" x2="820.0" y2="343.5" stroke="#475569" stroke-width="1.9" stroke-linecap="round"/>
+    <line x1="808.0" y1="337.0" x2="820.0" y2="330.5" stroke="#475569" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="802.5" cy="337.0" r="4.2" fill="#FFFFFF" stroke="#475569" stroke-width="1.9"/>
+    <!-- drivers.driverId -> LapTimes.driverId -->
+    <path d="M 424.0 143.0 L 394.0 143.0 Q 388.0 143.0 382.0 143.0 L 308.0 143.0" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-opacity="0.82"/>
+    <line x1="417.0" y1="149.0" x2="417.0" y2="137.0" stroke="#2563EB" stroke-width="2" stroke-linecap="round"/>
+    <line x1="412.0" y1="149.0" x2="412.0" y2="137.0" stroke="#2563EB" stroke-width="2" stroke-linecap="round"/>
+    <line x1="320.0" y1="143.0" x2="308.0" y2="136.5" stroke="#2563EB" stroke-width="1.9" stroke-linecap="round"/>
+    <line x1="320.0" y1="143.0" x2="308.0" y2="149.5" stroke="#2563EB" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="325.5" cy="143.0" r="4.2" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.9"/>
+    <!-- drivers.driverId -> pit_stops.driverId -->
+    <path d="M 424.0 175.0 L 378.0 175.0 Q 372.0 175.0 372.0 181.0 L 372.0 343.0 Q 372.0 349.0 366.0 349.0 L 308.0 349.0" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-opacity="0.82"/>
+    <line x1="417.0" y1="181.0" x2="417.0" y2="169.0" stroke="#2563EB" stroke-width="2" stroke-linecap="round"/>
+    <line x1="412.0" y1="181.0" x2="412.0" y2="169.0" stroke="#2563EB" stroke-width="2" stroke-linecap="round"/>
+    <line x1="320.0" y1="349.0" x2="308.0" y2="342.5" stroke="#2563EB" stroke-width="1.9" stroke-linecap="round"/>
+    <line x1="320.0" y1="349.0" x2="308.0" y2="355.5" stroke="#2563EB" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="325.5" cy="349.0" r="4.2" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.9"/>
+    <!-- drivers.driverId -> driver_standings.driverId -->
+    <path d="M 424.0 207.0 L 362.0 207.0 Q 356.0 207.0 356.0 213.0 L 356.0 585.0 Q 356.0 591.0 350.0 591.0 L 308.0 591.0" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-opacity="0.82"/>
+    <line x1="417.0" y1="213.0" x2="417.0" y2="201.0" stroke="#2563EB" stroke-width="2" stroke-linecap="round"/>
+    <line x1="412.0" y1="213.0" x2="412.0" y2="201.0" stroke="#2563EB" stroke-width="2" stroke-linecap="round"/>
+    <line x1="320.0" y1="591.0" x2="308.0" y2="584.5" stroke="#2563EB" stroke-width="1.9" stroke-linecap="round"/>
+    <line x1="320.0" y1="591.0" x2="308.0" y2="597.5" stroke="#2563EB" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="325.5" cy="591.0" r="4.2" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.9"/>
+    <!-- drivers.driverId -> qualifying.driverId -->
+    <path d="M 564.0 286.0 L 564.0 404.0" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-opacity="0.82"/>
+    <line x1="570.0" y1="293.0" x2="558.0" y2="293.0" stroke="#2563EB" stroke-width="2" stroke-linecap="round"/>
+    <line x1="570.0" y1="298.0" x2="558.0" y2="298.0" stroke="#2563EB" stroke-width="2" stroke-linecap="round"/>
+    <line x1="564.0" y1="392.0" x2="557.5" y2="404.0" stroke="#2563EB" stroke-width="1.9" stroke-linecap="round"/>
+    <line x1="564.0" y1="392.0" x2="570.5" y2="404.0" stroke="#2563EB" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="564.0" cy="386.5" r="4.2" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.9"/>
+    <!-- drivers.driverId -> results.driverId -->
+    <path d="M 704.0 143.0 L 730.0 143.0 Q 736.0 143.0 736.0 149.0 L 736.0 196.0 Q 736.0 202.0 742.0 202.0 L 1144.0 202.0 Q 1150.0 202.0 1150.0 196.0 L 1150.0 167.0 Q 1150.0 161.0 1156.0 161.0 L 1216.0 161.0" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-opacity="0.82"/>
+    <line x1="711.0" y1="137.0" x2="711.0" y2="149.0" stroke="#2563EB" stroke-width="2" stroke-linecap="round"/>
+    <line x1="716.0" y1="137.0" x2="716.0" y2="149.0" stroke="#2563EB" stroke-width="2" stroke-linecap="round"/>
+    <line x1="1204.0" y1="161.0" x2="1216.0" y2="167.5" stroke="#2563EB" stroke-width="1.9" stroke-linecap="round"/>
+    <line x1="1204.0" y1="161.0" x2="1216.0" y2="154.5" stroke="#2563EB" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="1198.5" cy="161.0" r="4.2" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.9"/>
+    <!-- drivers.driverId -> sprint_results.driverId -->
+    <path d="M 704.0 207.0 L 716.0 207.0 Q 722.0 207.0 722.0 213.0 L 722.0 658.0 Q 722.0 664.0 728.0 664.0 L 1146.0 664.0 Q 1152.0 664.0 1152.0 658.0 L 1152.0 627.0 Q 1152.0 621.0 1158.0 621.0 L 1216.0 621.0" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-opacity="0.82"/>
+    <line x1="711.0" y1="201.0" x2="711.0" y2="213.0" stroke="#2563EB" stroke-width="2" stroke-linecap="round"/>
+    <line x1="716.0" y1="201.0" x2="716.0" y2="213.0" stroke="#2563EB" stroke-width="2" stroke-linecap="round"/>
+    <line x1="1204.0" y1="621.0" x2="1216.0" y2="627.5" stroke="#2563EB" stroke-width="1.9" stroke-linecap="round"/>
+    <line x1="1204.0" y1="621.0" x2="1216.0" y2="614.5" stroke="#2563EB" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="1198.5" cy="621.0" r="4.2" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.9"/>
+    <!-- races.raceId -> LapTimes.raceId -->
+    <path d="M 820.0 283.0 L 782.0 283.0 Q 776.0 283.0 776.0 289.0 L 776.0 320.0 Q 776.0 326.0 770.0 326.0 L 346.0 326.0 Q 340.0 326.0 340.0 320.0 L 340.0 131.0 Q 340.0 125.0 334.0 125.0 L 308.0 125.0" fill="none" stroke="#0D9488" stroke-width="1.8" stroke-opacity="0.82"/>
+    <line x1="813.0" y1="289.0" x2="813.0" y2="277.0" stroke="#0D9488" stroke-width="2" stroke-linecap="round"/>
+    <line x1="808.0" y1="289.0" x2="808.0" y2="277.0" stroke="#0D9488" stroke-width="2" stroke-linecap="round"/>
+    <line x1="320.0" y1="125.0" x2="308.0" y2="118.5" stroke="#0D9488" stroke-width="1.9" stroke-linecap="round"/>
+    <line x1="320.0" y1="125.0" x2="308.0" y2="131.5" stroke="#0D9488" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="325.5" cy="125.0" r="4.2" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.9"/>
+    <!-- races.raceId -> pit_stops.raceId -->
+    <path d="M 820.0 305.0 L 768.0 305.0 Q 762.0 305.0 762.0 311.0 L 762.0 338.0 Q 762.0 344.0 756.0 344.0 L 346.0 344.0 Q 340.0 344.0 340.0 338.0 L 340.0 337.0 Q 340.0 331.0 334.0 331.0 L 308.0 331.0" fill="none" stroke="#0D9488" stroke-width="1.8" stroke-opacity="0.82"/>
+    <line x1="813.0" y1="311.0" x2="813.0" y2="299.0" stroke="#0D9488" stroke-width="2" stroke-linecap="round"/>
+    <line x1="808.0" y1="311.0" x2="808.0" y2="299.0" stroke="#0D9488" stroke-width="2" stroke-linecap="round"/>
+    <line x1="320.0" y1="331.0" x2="308.0" y2="324.5" stroke="#0D9488" stroke-width="1.9" stroke-linecap="round"/>
+    <line x1="320.0" y1="331.0" x2="308.0" y2="337.5" stroke="#0D9488" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="325.5" cy="331.0" r="4.2" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.9"/>
+    <!-- races.raceId -> driver_standings.raceId -->
+    <path d="M 820.0 368.0 L 754.0 368.0 Q 748.0 368.0 742.0 368.0 L 330.0 368.0 Q 324.0 368.0 324.0 374.0 L 324.0 567.0 Q 324.0 573.0 318.0 573.0 L 308.0 573.0" fill="none" stroke="#0D9488" stroke-width="1.8" stroke-opacity="0.82"/>
+    <line x1="813.0" y1="374.0" x2="813.0" y2="362.0" stroke="#0D9488" stroke-width="2" stroke-linecap="round"/>
+    <line x1="808.0" y1="374.0" x2="808.0" y2="362.0" stroke="#0D9488" stroke-width="2" stroke-linecap="round"/>
+    <line x1="320.0" y1="573.0" x2="308.0" y2="566.5" stroke="#0D9488" stroke-width="1.9" stroke-linecap="round"/>
+    <line x1="320.0" y1="573.0" x2="308.0" y2="579.5" stroke="#0D9488" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="325.5" cy="573.0" r="4.2" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.9"/>
+    <!-- races.raceId -> qualifying.raceId -->
+    <path d="M 820.0 394.0 L 742.0 394.0 Q 736.0 394.0 736.0 400.0 L 736.0 455.0 Q 736.0 461.0 730.0 461.0 L 704.0 461.0" fill="none" stroke="#0D9488" stroke-width="1.8" stroke-opacity="0.82"/>
+    <line x1="813.0" y1="400.0" x2="813.0" y2="388.0" stroke="#0D9488" stroke-width="2" stroke-linecap="round"/>
+    <line x1="808.0" y1="400.0" x2="808.0" y2="388.0" stroke="#0D9488" stroke-width="2" stroke-linecap="round"/>
+    <line x1="716.0" y1="461.0" x2="704.0" y2="454.5" stroke="#0D9488" stroke-width="1.9" stroke-linecap="round"/>
+    <line x1="716.0" y1="461.0" x2="704.0" y2="467.5" stroke="#0D9488" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="721.5" cy="461.0" r="4.2" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.9"/>
+    <!-- races.raceId -> results.raceId -->
+    <path d="M 1100.0 283.0 L 1128.0 283.0 Q 1134.0 283.0 1134.0 277.0 L 1134.0 149.0 Q 1134.0 143.0 1140.0 143.0 L 1216.0 143.0" fill="none" stroke="#0D9488" stroke-width="1.8" stroke-opacity="0.82"/>
+    <line x1="1107.0" y1="277.0" x2="1107.0" y2="289.0" stroke="#0D9488" stroke-width="2" stroke-linecap="round"/>
+    <line x1="1112.0" y1="277.0" x2="1112.0" y2="289.0" stroke="#0D9488" stroke-width="2" stroke-linecap="round"/>
+    <line x1="1204.0" y1="143.0" x2="1216.0" y2="149.5" stroke="#0D9488" stroke-width="1.9" stroke-linecap="round"/>
+    <line x1="1204.0" y1="143.0" x2="1216.0" y2="136.5" stroke="#0D9488" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="1198.5" cy="143.0" r="4.2" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.9"/>
+    <!-- races.raceId -> sprint_results.raceId -->
+    <path d="M 1100.0 316.0 L 1128.0 316.0 Q 1134.0 316.0 1134.0 322.0 L 1134.0 597.0 Q 1134.0 603.0 1140.0 603.0 L 1216.0 603.0" fill="none" stroke="#0D9488" stroke-width="1.8" stroke-opacity="0.82"/>
+    <line x1="1107.0" y1="310.0" x2="1107.0" y2="322.0" stroke="#0D9488" stroke-width="2" stroke-linecap="round"/>
+    <line x1="1112.0" y1="310.0" x2="1112.0" y2="322.0" stroke="#0D9488" stroke-width="2" stroke-linecap="round"/>
+    <line x1="1204.0" y1="603.0" x2="1216.0" y2="609.5" stroke="#0D9488" stroke-width="1.9" stroke-linecap="round"/>
+    <line x1="1204.0" y1="603.0" x2="1216.0" y2="596.5" stroke="#0D9488" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="1198.5" cy="603.0" r="4.2" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.9"/>
+    <!-- races.raceId -> constructor_standings.raceId -->
+    <path d="M 1100.0 482.0 L 1576.0 482.0 Q 1582.0 482.0 1582.0 488.0 L 1582.0 571.0 Q 1582.0 577.0 1588.0 577.0 L 1612.0 577.0" fill="none" stroke="#0D9488" stroke-width="1.8" stroke-opacity="0.82"/>
+    <line x1="1107.0" y1="476.0" x2="1107.0" y2="488.0" stroke="#0D9488" stroke-width="2" stroke-linecap="round"/>
+    <line x1="1112.0" y1="476.0" x2="1112.0" y2="488.0" stroke="#0D9488" stroke-width="2" stroke-linecap="round"/>
+    <line x1="1600.0" y1="577.0" x2="1612.0" y2="583.5" stroke="#0D9488" stroke-width="1.9" stroke-linecap="round"/>
+    <line x1="1600.0" y1="577.0" x2="1612.0" y2="570.5" stroke="#0D9488" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="1594.5" cy="577.0" r="4.2" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.9"/>
+    <!-- races.raceId -> constructor_results.raceId -->
+    <path d="M 1100.0 508.0 L 1558.0 508.0 Q 1564.0 508.0 1564.0 514.0 L 1564.0 827.0 Q 1564.0 833.0 1570.0 833.0 L 1612.0 833.0" fill="none" stroke="#0D9488" stroke-width="1.8" stroke-opacity="0.82"/>
+    <line x1="1107.0" y1="502.0" x2="1107.0" y2="514.0" stroke="#0D9488" stroke-width="2" stroke-linecap="round"/>
+    <line x1="1112.0" y1="502.0" x2="1112.0" y2="514.0" stroke="#0D9488" stroke-width="2" stroke-linecap="round"/>
+    <line x1="1600.0" y1="833.0" x2="1612.0" y2="839.5" stroke="#0D9488" stroke-width="1.9" stroke-linecap="round"/>
+    <line x1="1600.0" y1="833.0" x2="1612.0" y2="826.5" stroke="#0D9488" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="1594.5" cy="833.0" r="4.2" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.9"/>
+    <!-- constructors.constructorId -> qualifying.constructorId -->
+    <path d="M 820.0 779.0 L 758.0 779.0 Q 752.0 779.0 752.0 773.0 L 752.0 503.0 Q 752.0 497.0 746.0 497.0 L 704.0 497.0" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-opacity="0.82"/>
+    <line x1="813.0" y1="785.0" x2="813.0" y2="773.0" stroke="#7C3AED" stroke-width="2" stroke-linecap="round"/>
+    <line x1="808.0" y1="785.0" x2="808.0" y2="773.0" stroke="#7C3AED" stroke-width="2" stroke-linecap="round"/>
+    <line x1="716.0" y1="497.0" x2="704.0" y2="490.5" stroke="#7C3AED" stroke-width="1.9" stroke-linecap="round"/>
+    <line x1="716.0" y1="497.0" x2="704.0" y2="503.5" stroke="#7C3AED" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="721.5" cy="497.0" r="4.2" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.9"/>
+    <!-- constructors.constructorId -> results.constructorId -->
+    <path d="M 1100.0 779.0 L 1188.0 779.0 Q 1194.0 779.0 1194.0 773.0 L 1194.0 185.0 Q 1194.0 179.0 1200.0 179.0 L 1216.0 179.0" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-opacity="0.82"/>
+    <line x1="1107.0" y1="773.0" x2="1107.0" y2="785.0" stroke="#7C3AED" stroke-width="2" stroke-linecap="round"/>
+    <line x1="1112.0" y1="773.0" x2="1112.0" y2="785.0" stroke="#7C3AED" stroke-width="2" stroke-linecap="round"/>
+    <line x1="1204.0" y1="179.0" x2="1216.0" y2="185.5" stroke="#7C3AED" stroke-width="1.9" stroke-linecap="round"/>
+    <line x1="1204.0" y1="179.0" x2="1216.0" y2="172.5" stroke="#7C3AED" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="1198.5" cy="179.0" r="4.2" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.9"/>
+    <!-- constructors.constructorId -> sprint_results.constructorId -->
+    <path d="M 1100.0 801.0 L 1162.0 801.0 Q 1168.0 801.0 1168.0 795.0 L 1168.0 645.0 Q 1168.0 639.0 1174.0 639.0 L 1216.0 639.0" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-opacity="0.82"/>
+    <line x1="1107.0" y1="795.0" x2="1107.0" y2="807.0" stroke="#7C3AED" stroke-width="2" stroke-linecap="round"/>
+    <line x1="1112.0" y1="795.0" x2="1112.0" y2="807.0" stroke="#7C3AED" stroke-width="2" stroke-linecap="round"/>
+    <line x1="1204.0" y1="639.0" x2="1216.0" y2="645.5" stroke="#7C3AED" stroke-width="1.9" stroke-linecap="round"/>
+    <line x1="1204.0" y1="639.0" x2="1216.0" y2="632.5" stroke="#7C3AED" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="1198.5" cy="639.0" r="4.2" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.9"/>
+    <!-- constructors.constructorId -> constructor_standings.constructorId -->
+    <path d="M 1100.0 823.0 L 1146.0 823.0 Q 1152.0 823.0 1152.0 829.0 L 1152.0 928.0 Q 1152.0 934.0 1158.0 934.0 L 1576.0 934.0 Q 1582.0 934.0 1582.0 928.0 L 1582.0 601.0 Q 1582.0 595.0 1588.0 595.0 L 1612.0 595.0" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-opacity="0.82"/>
+    <line x1="1107.0" y1="817.0" x2="1107.0" y2="829.0" stroke="#7C3AED" stroke-width="2" stroke-linecap="round"/>
+    <line x1="1112.0" y1="817.0" x2="1112.0" y2="829.0" stroke="#7C3AED" stroke-width="2" stroke-linecap="round"/>
+    <line x1="1600.0" y1="595.0" x2="1612.0" y2="601.5" stroke="#7C3AED" stroke-width="1.9" stroke-linecap="round"/>
+    <line x1="1600.0" y1="595.0" x2="1612.0" y2="588.5" stroke="#7C3AED" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="1594.5" cy="595.0" r="4.2" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.9"/>
+    <!-- constructors.constructorId -> constructor_results.constructorId -->
+    <path d="M 1100.0 845.0 L 1130.0 845.0 Q 1136.0 845.0 1136.0 851.0 L 1136.0 956.0 Q 1136.0 962.0 1142.0 962.0 L 1540.0 962.0 Q 1546.0 962.0 1546.0 956.0 L 1546.0 857.0 Q 1546.0 851.0 1552.0 851.0 L 1612.0 851.0" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-opacity="0.82"/>
+    <line x1="1107.0" y1="839.0" x2="1107.0" y2="851.0" stroke="#7C3AED" stroke-width="2" stroke-linecap="round"/>
+    <line x1="1112.0" y1="839.0" x2="1112.0" y2="851.0" stroke="#7C3AED" stroke-width="2" stroke-linecap="round"/>
+    <line x1="1600.0" y1="851.0" x2="1612.0" y2="857.5" stroke="#7C3AED" stroke-width="1.9" stroke-linecap="round"/>
+    <line x1="1600.0" y1="851.0" x2="1612.0" y2="844.5" stroke="#7C3AED" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="1594.5" cy="851.0" r="4.2" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.9"/>
+    <!-- status.statusId -> results.statusId -->
+    <path d="M 1612.0 325.0 L 1524.0 325.0 Q 1518.0 325.0 1518.0 331.0 L 1518.0 425.0 Q 1518.0 431.0 1512.0 431.0 L 1496.0 431.0" fill="none" stroke="#D97706" stroke-width="1.8" stroke-opacity="0.82"/>
+    <line x1="1605.0" y1="331.0" x2="1605.0" y2="319.0" stroke="#D97706" stroke-width="2" stroke-linecap="round"/>
+    <line x1="1600.0" y1="331.0" x2="1600.0" y2="319.0" stroke="#D97706" stroke-width="2" stroke-linecap="round"/>
+    <line x1="1508.0" y1="431.0" x2="1496.0" y2="424.5" stroke="#D97706" stroke-width="1.9" stroke-linecap="round"/>
+    <line x1="1508.0" y1="431.0" x2="1496.0" y2="437.5" stroke="#D97706" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="1513.5" cy="431.0" r="4.2" fill="#FFFFFF" stroke="#D97706" stroke-width="1.9"/>
+    <!-- status.statusId -> sprint_results.statusId -->
+    <path d="M 1612.0 349.0 L 1538.0 349.0 Q 1532.0 349.0 1532.0 355.0 L 1532.0 849.0 Q 1532.0 855.0 1526.0 855.0 L 1496.0 855.0" fill="none" stroke="#D97706" stroke-width="1.8" stroke-opacity="0.82"/>
+    <line x1="1605.0" y1="355.0" x2="1605.0" y2="343.0" stroke="#D97706" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="1597.0" cy="349.0" r="4.2" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+    <line x1="1508.0" y1="855.0" x2="1496.0" y2="848.5" stroke="#D97706" stroke-width="1.9" stroke-linecap="round"/>
+    <line x1="1508.0" y1="855.0" x2="1496.0" y2="861.5" stroke="#D97706" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="1513.5" cy="855.0" r="4.2" fill="#FFFFFF" stroke="#D97706" stroke-width="1.9"/>
+  </g>
+
+  <!-- Entity Tables -->
+  <g id="tables">
+    <g id="table-LapTimes" filter="url(#shadow)">
+      <rect x="28" y="86" width="280" height="146" rx="7" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.5"/>
+      <path d="M 35 86 H 301 Q 308 86 308 93 V 116 H 28 V 93 Q 28 86 35 86 Z" fill="#5B21B6"/>
+      <text x="38" y="106" fill="#FFFFFF" font-size="13" font-weight="700">dbo.LapTimes</text>
+      <text x="298" y="105" fill="#E2E8F0" font-size="10.5" text-anchor="end">470,107 rows</text>
+      <rect x="29" y="116" width="278" height="18" fill="#F5F3FF"/>
+      <rect x="35" y="118.5" width="34" height="13" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.8"/>
+      <text x="52" y="127.8" fill="#92400E" font-size="8.5" font-weight="700" text-anchor="middle">PK,FK</text>
+      <text x="74" y="129" fill="#0F172A" font-size="11.2" font-weight="700">raceId</text>
+      <text x="299" y="129" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="29" y="134" width="278" height="18" fill="#F5F3FF"/>
+      <rect x="35" y="136.5" width="34" height="13" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.8"/>
+      <text x="52" y="145.8" fill="#92400E" font-size="8.5" font-weight="700" text-anchor="middle">PK,FK</text>
+      <text x="74" y="147" fill="#0F172A" font-size="11.2" font-weight="700">driverId</text>
+      <text x="299" y="147" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="29" y="152" width="278" height="18" fill="#F5F3FF"/>
+      <rect x="35" y="154.5" width="22" height="13" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.8"/>
+      <text x="46" y="163.8" fill="#92400E" font-size="8.5" font-weight="700" text-anchor="middle">PK</text>
+      <text x="62" y="165" fill="#0F172A" font-size="11.2" font-weight="700">lap</text>
+      <text x="299" y="165" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="29" y="170" width="278" height="18" fill="#F8FAFC"/>
+      <text x="38" y="183" fill="#334155" font-size="11.2" font-weight="400">position</text>
+      <text x="299" y="183" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <text x="38" y="201" fill="#334155" font-size="11.2" font-weight="400">time</text>
+      <text x="299" y="201" class="mono" fill="#475569" font-size="10" text-anchor="end">VARCHAR(20)</text>
+      <rect x="29" y="206" width="278" height="18" fill="#F8FAFC"/>
+      <text x="38" y="219" fill="#334155" font-size="11.2" font-weight="400">milliseconds</text>
+      <text x="299" y="219" class="mono" fill="#475569" font-size="10" text-anchor="end">BIGINT</text>
+    </g>
+    <g id="table-pit_stops" filter="url(#shadow)">
+      <rect x="28" y="292" width="280" height="164" rx="7" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.5"/>
+      <path d="M 35 292 H 301 Q 308 292 308 299 V 322 H 28 V 299 Q 28 292 35 292 Z" fill="#5B21B6"/>
+      <text x="38" y="312" fill="#FFFFFF" font-size="13" font-weight="700">dbo.pit_stops</text>
+      <text x="298" y="311" fill="#E2E8F0" font-size="10.5" text-anchor="end">16,244 rows</text>
+      <rect x="29" y="322" width="278" height="18" fill="#F5F3FF"/>
+      <rect x="35" y="324.5" width="34" height="13" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.8"/>
+      <text x="52" y="333.8" fill="#92400E" font-size="8.5" font-weight="700" text-anchor="middle">PK,FK</text>
+      <text x="74" y="335" fill="#0F172A" font-size="11.2" font-weight="700">raceId</text>
+      <text x="299" y="335" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="29" y="340" width="278" height="18" fill="#F5F3FF"/>
+      <rect x="35" y="342.5" width="34" height="13" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.8"/>
+      <text x="52" y="351.8" fill="#92400E" font-size="8.5" font-weight="700" text-anchor="middle">PK,FK</text>
+      <text x="74" y="353" fill="#0F172A" font-size="11.2" font-weight="700">driverId</text>
+      <text x="299" y="353" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="29" y="358" width="278" height="18" fill="#F5F3FF"/>
+      <rect x="35" y="360.5" width="22" height="13" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.8"/>
+      <text x="46" y="369.8" fill="#92400E" font-size="8.5" font-weight="700" text-anchor="middle">PK</text>
+      <text x="62" y="371" fill="#0F172A" font-size="11.2" font-weight="700">stop</text>
+      <text x="299" y="371" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="29" y="376" width="278" height="18" fill="#F8FAFC"/>
+      <text x="38" y="389" fill="#334155" font-size="11.2" font-weight="400">lap</text>
+      <text x="299" y="389" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <text x="38" y="407" fill="#334155" font-size="11.2" font-weight="400">time</text>
+      <text x="299" y="407" class="mono" fill="#475569" font-size="10" text-anchor="end">TIME(0)</text>
+      <rect x="29" y="412" width="278" height="18" fill="#F8FAFC"/>
+      <text x="38" y="425" fill="#334155" font-size="11.2" font-weight="400">duration</text>
+      <text x="299" y="425" class="mono" fill="#64748B" font-size="10" text-anchor="end">VARCHAR(15) ?</text>
+      <text x="38" y="443" fill="#334155" font-size="11.2" font-weight="400">milliseconds</text>
+      <text x="299" y="443" class="mono" fill="#64748B" font-size="10" text-anchor="end">BIGINT ?</text>
+    </g>
+    <g id="table-driver_standings" filter="url(#shadow)">
+      <rect x="28" y="516" width="280" height="164" rx="7" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.5"/>
+      <path d="M 35 516 H 301 Q 308 516 308 523 V 546 H 28 V 523 Q 28 516 35 516 Z" fill="#B45309"/>
+      <text x="38" y="536" fill="#FFFFFF" font-size="13" font-weight="700">dbo.driver_standings</text>
+      <text x="298" y="535" fill="#E2E8F0" font-size="10.5" text-anchor="end">9,269 rows</text>
+      <rect x="29" y="546" width="278" height="18" fill="#FFFBEB"/>
+      <rect x="35" y="548.5" width="22" height="13" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.8"/>
+      <text x="46" y="557.8" fill="#92400E" font-size="8.5" font-weight="700" text-anchor="middle">PK</text>
+      <text x="62" y="559" fill="#0F172A" font-size="11.2" font-weight="700">driverStandingsId</text>
+      <text x="299" y="559" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="29" y="564" width="278" height="18" fill="#F8FAFC"/>
+      <rect x="35" y="566.5" width="22" height="13" rx="3" fill="#DBEAFE" stroke="#3B82F6" stroke-width="0.8"/>
+      <text x="46" y="575.8" fill="#1E40AF" font-size="8.5" font-weight="700" text-anchor="middle">FK</text>
+      <text x="62" y="577" fill="#0F172A" font-size="11.2" font-weight="600">raceId</text>
+      <text x="299" y="577" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="35" y="584.5" width="22" height="13" rx="3" fill="#DBEAFE" stroke="#3B82F6" stroke-width="0.8"/>
+      <text x="46" y="593.8" fill="#1E40AF" font-size="8.5" font-weight="700" text-anchor="middle">FK</text>
+      <text x="62" y="595" fill="#0F172A" font-size="11.2" font-weight="600">driverId</text>
+      <text x="299" y="595" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="29" y="600" width="278" height="18" fill="#F8FAFC"/>
+      <text x="38" y="613" fill="#334155" font-size="11.2" font-weight="400">points</text>
+      <text x="299" y="613" class="mono" fill="#475569" font-size="10" text-anchor="end">DECIMAL(6,2)</text>
+      <text x="38" y="631" fill="#334155" font-size="11.2" font-weight="400">position</text>
+      <text x="299" y="631" class="mono" fill="#64748B" font-size="10" text-anchor="end">INT ?</text>
+      <rect x="29" y="636" width="278" height="18" fill="#F8FAFC"/>
+      <text x="38" y="649" fill="#334155" font-size="11.2" font-weight="400">positionText</text>
+      <text x="299" y="649" class="mono" fill="#475569" font-size="10" text-anchor="end">VARCHAR(10)</text>
+      <text x="38" y="667" fill="#334155" font-size="11.2" font-weight="400">wins</text>
+      <text x="299" y="667" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+    </g>
+    <g id="table-drivers" filter="url(#shadow)">
+      <rect x="424" y="86" width="280" height="200" rx="7" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.5"/>
+      <path d="M 431 86 H 697 Q 704 86 704 93 V 116 H 424 V 93 Q 424 86 431 86 Z" fill="#1E40AF"/>
+      <text x="434" y="106" fill="#FFFFFF" font-size="13" font-weight="700">dbo.drivers</text>
+      <text x="694" y="105" fill="#E2E8F0" font-size="10.5" text-anchor="end">105 rows</text>
+      <rect x="425" y="116" width="278" height="18" fill="#EFF6FF"/>
+      <rect x="431" y="118.5" width="22" height="13" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.8"/>
+      <text x="442" y="127.8" fill="#92400E" font-size="8.5" font-weight="700" text-anchor="middle">PK</text>
+      <text x="458" y="129" fill="#0F172A" font-size="11.2" font-weight="700">driverId</text>
+      <text x="695" y="129" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="425" y="134" width="278" height="18" fill="#F8FAFC"/>
+      <text x="434" y="147" fill="#334155" font-size="11.2" font-weight="400">driverRef</text>
+      <text x="695" y="147" class="mono" fill="#475569" font-size="10" text-anchor="end">VARCHAR(50)</text>
+      <text x="434" y="165" fill="#334155" font-size="11.2" font-weight="400">number</text>
+      <text x="695" y="165" class="mono" fill="#64748B" font-size="10" text-anchor="end">INT ?</text>
+      <rect x="425" y="170" width="278" height="18" fill="#F8FAFC"/>
+      <text x="434" y="183" fill="#334155" font-size="11.2" font-weight="400">code</text>
+      <text x="695" y="183" class="mono" fill="#64748B" font-size="10" text-anchor="end">VARCHAR(5) ?</text>
+      <text x="434" y="201" fill="#334155" font-size="11.2" font-weight="400">forename</text>
+      <text x="695" y="201" class="mono" fill="#475569" font-size="10" text-anchor="end">VARCHAR(50)</text>
+      <rect x="425" y="206" width="278" height="18" fill="#F8FAFC"/>
+      <text x="434" y="219" fill="#334155" font-size="11.2" font-weight="400">surname</text>
+      <text x="695" y="219" class="mono" fill="#475569" font-size="10" text-anchor="end">VARCHAR(50)</text>
+      <text x="434" y="237" fill="#334155" font-size="11.2" font-weight="400">dob</text>
+      <text x="695" y="237" class="mono" fill="#475569" font-size="10" text-anchor="end">DATE</text>
+      <rect x="425" y="242" width="278" height="18" fill="#F8FAFC"/>
+      <text x="434" y="255" fill="#334155" font-size="11.2" font-weight="400">nationality</text>
+      <text x="695" y="255" class="mono" fill="#475569" font-size="10" text-anchor="end">VARCHAR(50)</text>
+      <text x="434" y="273" fill="#334155" font-size="11.2" font-weight="400">url</text>
+      <text x="695" y="273" class="mono" fill="#475569" font-size="10" text-anchor="end">VARCHAR(150)</text>
+    </g>
+    <g id="table-qualifying" filter="url(#shadow)">
+      <rect x="424" y="404" width="280" height="200" rx="7" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.5"/>
+      <path d="M 431 404 H 697 Q 704 404 704 411 V 434 H 424 V 411 Q 424 404 431 404 Z" fill="#5B21B6"/>
+      <text x="434" y="424" fill="#FFFFFF" font-size="13" font-weight="700">dbo.qualifying</text>
+      <text x="694" y="423" fill="#E2E8F0" font-size="10.5" text-anchor="end">8,826 rows</text>
+      <rect x="425" y="434" width="278" height="18" fill="#F5F3FF"/>
+      <rect x="431" y="436.5" width="22" height="13" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.8"/>
+      <text x="442" y="445.8" fill="#92400E" font-size="8.5" font-weight="700" text-anchor="middle">PK</text>
+      <text x="458" y="447" fill="#0F172A" font-size="11.2" font-weight="700">qualifyId</text>
+      <text x="695" y="447" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="425" y="452" width="278" height="18" fill="#F8FAFC"/>
+      <rect x="431" y="454.5" width="22" height="13" rx="3" fill="#DBEAFE" stroke="#3B82F6" stroke-width="0.8"/>
+      <text x="442" y="463.8" fill="#1E40AF" font-size="8.5" font-weight="700" text-anchor="middle">FK</text>
+      <text x="458" y="465" fill="#0F172A" font-size="11.2" font-weight="600">raceId</text>
+      <text x="695" y="465" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="431" y="472.5" width="22" height="13" rx="3" fill="#DBEAFE" stroke="#3B82F6" stroke-width="0.8"/>
+      <text x="442" y="481.8" fill="#1E40AF" font-size="8.5" font-weight="700" text-anchor="middle">FK</text>
+      <text x="458" y="483" fill="#0F172A" font-size="11.2" font-weight="600">driverId</text>
+      <text x="695" y="483" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="425" y="488" width="278" height="18" fill="#F8FAFC"/>
+      <rect x="431" y="490.5" width="22" height="13" rx="3" fill="#DBEAFE" stroke="#3B82F6" stroke-width="0.8"/>
+      <text x="442" y="499.8" fill="#1E40AF" font-size="8.5" font-weight="700" text-anchor="middle">FK</text>
+      <text x="458" y="501" fill="#0F172A" font-size="11.2" font-weight="600">constructorId</text>
+      <text x="695" y="501" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <text x="434" y="519" fill="#334155" font-size="11.2" font-weight="400">number</text>
+      <text x="695" y="519" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="425" y="524" width="278" height="18" fill="#F8FAFC"/>
+      <text x="434" y="537" fill="#334155" font-size="11.2" font-weight="400">position</text>
+      <text x="695" y="537" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <text x="434" y="555" fill="#334155" font-size="11.2" font-weight="400">q1</text>
+      <text x="695" y="555" class="mono" fill="#64748B" font-size="10" text-anchor="end">VARCHAR(15) ?</text>
+      <rect x="425" y="560" width="278" height="18" fill="#F8FAFC"/>
+      <text x="434" y="573" fill="#334155" font-size="11.2" font-weight="400">q2</text>
+      <text x="695" y="573" class="mono" fill="#64748B" font-size="10" text-anchor="end">VARCHAR(15) ?</text>
+      <text x="434" y="591" fill="#334155" font-size="11.2" font-weight="400">q3</text>
+      <text x="695" y="591" class="mono" fill="#64748B" font-size="10" text-anchor="end">VARCHAR(15) ?</text>
+    </g>
+    <g id="table-circuits" filter="url(#shadow)">
+      <rect x="424" y="730" width="280" height="200" rx="7" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.5"/>
+      <path d="M 431 730 H 697 Q 704 730 704 737 V 760 H 424 V 737 Q 424 730 431 730 Z" fill="#1E40AF"/>
+      <text x="434" y="750" fill="#FFFFFF" font-size="13" font-weight="700">dbo.circuits</text>
+      <text x="694" y="749" fill="#E2E8F0" font-size="10.5" text-anchor="end">39 rows</text>
+      <rect x="425" y="760" width="278" height="18" fill="#EFF6FF"/>
+      <rect x="431" y="762.5" width="22" height="13" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.8"/>
+      <text x="442" y="771.8" fill="#92400E" font-size="8.5" font-weight="700" text-anchor="middle">PK</text>
+      <text x="458" y="773" fill="#0F172A" font-size="11.2" font-weight="700">circuitId</text>
+      <text x="695" y="773" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="425" y="778" width="278" height="18" fill="#F8FAFC"/>
+      <text x="434" y="791" fill="#334155" font-size="11.2" font-weight="400">circuitRef</text>
+      <text x="695" y="791" class="mono" fill="#475569" font-size="10" text-anchor="end">VARCHAR(50)</text>
+      <text x="434" y="809" fill="#334155" font-size="11.2" font-weight="400">name</text>
+      <text x="695" y="809" class="mono" fill="#475569" font-size="10" text-anchor="end">VARCHAR(100)</text>
+      <rect x="425" y="814" width="278" height="18" fill="#F8FAFC"/>
+      <text x="434" y="827" fill="#334155" font-size="11.2" font-weight="400">location</text>
+      <text x="695" y="827" class="mono" fill="#475569" font-size="10" text-anchor="end">VARCHAR(50)</text>
+      <text x="434" y="845" fill="#334155" font-size="11.2" font-weight="400">country</text>
+      <text x="695" y="845" class="mono" fill="#475569" font-size="10" text-anchor="end">VARCHAR(50)</text>
+      <rect x="425" y="850" width="278" height="18" fill="#F8FAFC"/>
+      <text x="434" y="863" fill="#334155" font-size="11.2" font-weight="400">lat</text>
+      <text x="695" y="863" class="mono" fill="#64748B" font-size="10" text-anchor="end">DECIMAL(9,6) ?</text>
+      <text x="434" y="881" fill="#334155" font-size="11.2" font-weight="400">lng</text>
+      <text x="695" y="881" class="mono" fill="#64748B" font-size="10" text-anchor="end">DECIMAL(9,6) ?</text>
+      <rect x="425" y="886" width="278" height="18" fill="#F8FAFC"/>
+      <text x="434" y="899" fill="#334155" font-size="11.2" font-weight="400">alt</text>
+      <text x="695" y="899" class="mono" fill="#64748B" font-size="10" text-anchor="end">INT ?</text>
+      <text x="434" y="917" fill="#334155" font-size="11.2" font-weight="400">url</text>
+      <text x="695" y="917" class="mono" fill="#475569" font-size="10" text-anchor="end">VARCHAR(150)</text>
+    </g>
+    <g id="table-seasons" filter="url(#shadow)">
+      <rect x="820" y="86" width="280" height="74" rx="7" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.5"/>
+      <path d="M 827 86 H 1093 Q 1100 86 1100 93 V 116 H 820 V 93 Q 820 86 827 86 Z" fill="#1E40AF"/>
+      <text x="830" y="106" fill="#FFFFFF" font-size="13" font-weight="700">dbo.seasons</text>
+      <text x="1090" y="105" fill="#E2E8F0" font-size="10.5" text-anchor="end">21 rows</text>
+      <rect x="821" y="116" width="278" height="18" fill="#EFF6FF"/>
+      <rect x="827" y="118.5" width="22" height="13" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.8"/>
+      <text x="838" y="127.8" fill="#92400E" font-size="8.5" font-weight="700" text-anchor="middle">PK</text>
+      <text x="854" y="129" fill="#0F172A" font-size="11.2" font-weight="700">year</text>
+      <text x="1091" y="129" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="821" y="134" width="278" height="18" fill="#F8FAFC"/>
+      <text x="830" y="147" fill="#334155" font-size="11.2" font-weight="400">url</text>
+      <text x="1091" y="147" class="mono" fill="#475569" font-size="10" text-anchor="end">VARCHAR(100)</text>
+    </g>
+    <g id="table-races" filter="url(#shadow)">
+      <rect x="820" y="244" width="280" height="362" rx="7" fill="#FFFFFF" stroke="#5EEAD4" stroke-width="1.5"/>
+      <path d="M 827 244 H 1093 Q 1100 244 1100 251 V 274 H 820 V 251 Q 820 244 827 244 Z" fill="#0F766E"/>
+      <text x="830" y="264" fill="#FFFFFF" font-size="13" font-weight="700">dbo.races</text>
+      <text x="1090" y="263" fill="#E2E8F0" font-size="10.5" text-anchor="end">422 rows</text>
+      <rect x="821" y="274" width="278" height="18" fill="#F0FDFA"/>
+      <rect x="827" y="276.5" width="22" height="13" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.8"/>
+      <text x="838" y="285.8" fill="#92400E" font-size="8.5" font-weight="700" text-anchor="middle">PK</text>
+      <text x="854" y="287" fill="#0F172A" font-size="11.2" font-weight="700">raceId</text>
+      <text x="1091" y="287" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="821" y="292" width="278" height="18" fill="#F8FAFC"/>
+      <rect x="827" y="294.5" width="22" height="13" rx="3" fill="#DBEAFE" stroke="#3B82F6" stroke-width="0.8"/>
+      <text x="838" y="303.8" fill="#1E40AF" font-size="8.5" font-weight="700" text-anchor="middle">FK</text>
+      <text x="854" y="305" fill="#0F172A" font-size="11.2" font-weight="600">year</text>
+      <text x="1091" y="305" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <text x="830" y="323" fill="#334155" font-size="11.2" font-weight="400">round</text>
+      <text x="1091" y="323" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="821" y="328" width="278" height="18" fill="#F8FAFC"/>
+      <rect x="827" y="330.5" width="22" height="13" rx="3" fill="#DBEAFE" stroke="#3B82F6" stroke-width="0.8"/>
+      <text x="838" y="339.8" fill="#1E40AF" font-size="8.5" font-weight="700" text-anchor="middle">FK</text>
+      <text x="854" y="341" fill="#0F172A" font-size="11.2" font-weight="600">circuitId</text>
+      <text x="1091" y="341" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <text x="830" y="359" fill="#334155" font-size="11.2" font-weight="400">name</text>
+      <text x="1091" y="359" class="mono" fill="#475569" font-size="10" text-anchor="end">VARCHAR(100)</text>
+      <rect x="821" y="364" width="278" height="18" fill="#F8FAFC"/>
+      <text x="830" y="377" fill="#334155" font-size="11.2" font-weight="400">date</text>
+      <text x="1091" y="377" class="mono" fill="#475569" font-size="10" text-anchor="end">DATE</text>
+      <text x="830" y="395" fill="#334155" font-size="11.2" font-weight="400">time</text>
+      <text x="1091" y="395" class="mono" fill="#64748B" font-size="10" text-anchor="end">TIME(0) ?</text>
+      <rect x="821" y="400" width="278" height="18" fill="#F8FAFC"/>
+      <text x="830" y="413" fill="#334155" font-size="11.2" font-weight="400">url</text>
+      <text x="1091" y="413" class="mono" fill="#475569" font-size="10" text-anchor="end">VARCHAR(150)</text>
+      <text x="830" y="431" fill="#334155" font-size="11.2" font-weight="400">fp1_date</text>
+      <text x="1091" y="431" class="mono" fill="#64748B" font-size="10" text-anchor="end">DATE ?</text>
+      <rect x="821" y="436" width="278" height="18" fill="#F8FAFC"/>
+      <text x="830" y="449" fill="#334155" font-size="11.2" font-weight="400">fp1_time</text>
+      <text x="1091" y="449" class="mono" fill="#64748B" font-size="10" text-anchor="end">TIME(0) ?</text>
+      <text x="830" y="467" fill="#334155" font-size="11.2" font-weight="400">fp2_date</text>
+      <text x="1091" y="467" class="mono" fill="#64748B" font-size="10" text-anchor="end">DATE ?</text>
+      <rect x="821" y="472" width="278" height="18" fill="#F8FAFC"/>
+      <text x="830" y="485" fill="#334155" font-size="11.2" font-weight="400">fp2_time</text>
+      <text x="1091" y="485" class="mono" fill="#64748B" font-size="10" text-anchor="end">TIME(0) ?</text>
+      <text x="830" y="503" fill="#334155" font-size="11.2" font-weight="400">fp3_date</text>
+      <text x="1091" y="503" class="mono" fill="#64748B" font-size="10" text-anchor="end">DATE ?</text>
+      <rect x="821" y="508" width="278" height="18" fill="#F8FAFC"/>
+      <text x="830" y="521" fill="#334155" font-size="11.2" font-weight="400">fp3_time</text>
+      <text x="1091" y="521" class="mono" fill="#64748B" font-size="10" text-anchor="end">TIME(0) ?</text>
+      <text x="830" y="539" fill="#334155" font-size="11.2" font-weight="400">quali_date</text>
+      <text x="1091" y="539" class="mono" fill="#64748B" font-size="10" text-anchor="end">DATE ?</text>
+      <rect x="821" y="544" width="278" height="18" fill="#F8FAFC"/>
+      <text x="830" y="557" fill="#334155" font-size="11.2" font-weight="400">quali_time</text>
+      <text x="1091" y="557" class="mono" fill="#64748B" font-size="10" text-anchor="end">TIME(0) ?</text>
+      <text x="830" y="575" fill="#334155" font-size="11.2" font-weight="400">sprint_date</text>
+      <text x="1091" y="575" class="mono" fill="#64748B" font-size="10" text-anchor="end">DATE ?</text>
+      <rect x="821" y="580" width="278" height="18" fill="#F8FAFC"/>
+      <text x="830" y="593" fill="#334155" font-size="11.2" font-weight="400">sprint_time</text>
+      <text x="1091" y="593" class="mono" fill="#64748B" font-size="10" text-anchor="end">TIME(0) ?</text>
+    </g>
+    <g id="table-constructors" filter="url(#shadow)">
+      <rect x="820" y="740" width="280" height="128" rx="7" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.5"/>
+      <path d="M 827 740 H 1093 Q 1100 740 1100 747 V 770 H 820 V 747 Q 820 740 827 740 Z" fill="#1E40AF"/>
+      <text x="830" y="760" fill="#FFFFFF" font-size="13" font-weight="700">dbo.constructors</text>
+      <text x="1090" y="759" fill="#E2E8F0" font-size="10.5" text-anchor="end">33 rows</text>
+      <rect x="821" y="770" width="278" height="18" fill="#EFF6FF"/>
+      <rect x="827" y="772.5" width="22" height="13" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.8"/>
+      <text x="838" y="781.8" fill="#92400E" font-size="8.5" font-weight="700" text-anchor="middle">PK</text>
+      <text x="854" y="783" fill="#0F172A" font-size="11.2" font-weight="700">constructorId</text>
+      <text x="1091" y="783" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="821" y="788" width="278" height="18" fill="#F8FAFC"/>
+      <text x="830" y="801" fill="#334155" font-size="11.2" font-weight="400">constructorRef</text>
+      <text x="1091" y="801" class="mono" fill="#475569" font-size="10" text-anchor="end">VARCHAR(50)</text>
+      <text x="830" y="819" fill="#334155" font-size="11.2" font-weight="400">name</text>
+      <text x="1091" y="819" class="mono" fill="#475569" font-size="10" text-anchor="end">VARCHAR(50)</text>
+      <rect x="821" y="824" width="278" height="18" fill="#F8FAFC"/>
+      <text x="830" y="837" fill="#334155" font-size="11.2" font-weight="400">nationality</text>
+      <text x="1091" y="837" class="mono" fill="#475569" font-size="10" text-anchor="end">VARCHAR(50)</text>
+      <text x="830" y="855" fill="#334155" font-size="11.2" font-weight="400">url</text>
+      <text x="1091" y="855" class="mono" fill="#475569" font-size="10" text-anchor="end">VARCHAR(150)</text>
+    </g>
+    <g id="table-results" filter="url(#shadow)">
+      <rect x="1216" y="86" width="280" height="362" rx="7" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.5"/>
+      <path d="M 1223 86 H 1489 Q 1496 86 1496 93 V 116 H 1216 V 93 Q 1216 86 1223 86 Z" fill="#5B21B6"/>
+      <text x="1226" y="106" fill="#FFFFFF" font-size="13" font-weight="700">dbo.results</text>
+      <text x="1486" y="105" fill="#E2E8F0" font-size="10.5" text-anchor="end">8,855 rows</text>
+      <rect x="1217" y="116" width="278" height="18" fill="#F5F3FF"/>
+      <rect x="1223" y="118.5" width="22" height="13" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.8"/>
+      <text x="1234" y="127.8" fill="#92400E" font-size="8.5" font-weight="700" text-anchor="middle">PK</text>
+      <text x="1250" y="129" fill="#0F172A" font-size="11.2" font-weight="700">resultId</text>
+      <text x="1487" y="129" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="1217" y="134" width="278" height="18" fill="#F8FAFC"/>
+      <rect x="1223" y="136.5" width="22" height="13" rx="3" fill="#DBEAFE" stroke="#3B82F6" stroke-width="0.8"/>
+      <text x="1234" y="145.8" fill="#1E40AF" font-size="8.5" font-weight="700" text-anchor="middle">FK</text>
+      <text x="1250" y="147" fill="#0F172A" font-size="11.2" font-weight="600">raceId</text>
+      <text x="1487" y="147" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="1223" y="154.5" width="22" height="13" rx="3" fill="#DBEAFE" stroke="#3B82F6" stroke-width="0.8"/>
+      <text x="1234" y="163.8" fill="#1E40AF" font-size="8.5" font-weight="700" text-anchor="middle">FK</text>
+      <text x="1250" y="165" fill="#0F172A" font-size="11.2" font-weight="600">driverId</text>
+      <text x="1487" y="165" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="1217" y="170" width="278" height="18" fill="#F8FAFC"/>
+      <rect x="1223" y="172.5" width="22" height="13" rx="3" fill="#DBEAFE" stroke="#3B82F6" stroke-width="0.8"/>
+      <text x="1234" y="181.8" fill="#1E40AF" font-size="8.5" font-weight="700" text-anchor="middle">FK</text>
+      <text x="1250" y="183" fill="#0F172A" font-size="11.2" font-weight="600">constructorId</text>
+      <text x="1487" y="183" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <text x="1226" y="201" fill="#334155" font-size="11.2" font-weight="400">number</text>
+      <text x="1487" y="201" class="mono" fill="#64748B" font-size="10" text-anchor="end">INT ?</text>
+      <rect x="1217" y="206" width="278" height="18" fill="#F8FAFC"/>
+      <text x="1226" y="219" fill="#334155" font-size="11.2" font-weight="400">grid</text>
+      <text x="1487" y="219" class="mono" fill="#64748B" font-size="10" text-anchor="end">INT ?</text>
+      <text x="1226" y="237" fill="#334155" font-size="11.2" font-weight="400">position</text>
+      <text x="1487" y="237" class="mono" fill="#64748B" font-size="10" text-anchor="end">INT ?</text>
+      <rect x="1217" y="242" width="278" height="18" fill="#F8FAFC"/>
+      <text x="1226" y="255" fill="#334155" font-size="11.2" font-weight="400">positionText</text>
+      <text x="1487" y="255" class="mono" fill="#475569" font-size="10" text-anchor="end">VARCHAR(10)</text>
+      <text x="1226" y="273" fill="#334155" font-size="11.2" font-weight="400">positionOrder</text>
+      <text x="1487" y="273" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="1217" y="278" width="278" height="18" fill="#F8FAFC"/>
+      <text x="1226" y="291" fill="#334155" font-size="11.2" font-weight="400">points</text>
+      <text x="1487" y="291" class="mono" fill="#475569" font-size="10" text-anchor="end">DECIMAL(6,2)</text>
+      <text x="1226" y="309" fill="#334155" font-size="11.2" font-weight="400">laps</text>
+      <text x="1487" y="309" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="1217" y="314" width="278" height="18" fill="#F8FAFC"/>
+      <text x="1226" y="327" fill="#334155" font-size="11.2" font-weight="400">time</text>
+      <text x="1487" y="327" class="mono" fill="#64748B" font-size="10" text-anchor="end">VARCHAR(20) ?</text>
+      <text x="1226" y="345" fill="#334155" font-size="11.2" font-weight="400">milliseconds</text>
+      <text x="1487" y="345" class="mono" fill="#64748B" font-size="10" text-anchor="end">BIGINT ?</text>
+      <rect x="1217" y="350" width="278" height="18" fill="#F8FAFC"/>
+      <text x="1226" y="363" fill="#334155" font-size="11.2" font-weight="400">fastestLap</text>
+      <text x="1487" y="363" class="mono" fill="#64748B" font-size="10" text-anchor="end">INT ?</text>
+      <text x="1226" y="381" fill="#334155" font-size="11.2" font-weight="400">rank</text>
+      <text x="1487" y="381" class="mono" fill="#64748B" font-size="10" text-anchor="end">INT ?</text>
+      <rect x="1217" y="386" width="278" height="18" fill="#F8FAFC"/>
+      <text x="1226" y="399" fill="#334155" font-size="11.2" font-weight="400">fastestLapTime</text>
+      <text x="1487" y="399" class="mono" fill="#64748B" font-size="10" text-anchor="end">VARCHAR(20) ?</text>
+      <text x="1226" y="417" fill="#334155" font-size="11.2" font-weight="400">fastestLapSpeed</text>
+      <text x="1487" y="417" class="mono" fill="#64748B" font-size="10" text-anchor="end">DECIMAL(7,3) ?</text>
+      <rect x="1217" y="422" width="278" height="18" fill="#F8FAFC"/>
+      <rect x="1223" y="424.5" width="22" height="13" rx="3" fill="#DBEAFE" stroke="#3B82F6" stroke-width="0.8"/>
+      <text x="1234" y="433.8" fill="#1E40AF" font-size="8.5" font-weight="700" text-anchor="middle">FK</text>
+      <text x="1250" y="435" fill="#0F172A" font-size="11.2" font-weight="600">statusId</text>
+      <text x="1487" y="435" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+    </g>
+    <g id="table-sprint_results" filter="url(#shadow)">
+      <rect x="1216" y="546" width="280" height="344" rx="7" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.5"/>
+      <path d="M 1223 546 H 1489 Q 1496 546 1496 553 V 576 H 1216 V 553 Q 1216 546 1223 546 Z" fill="#5B21B6"/>
+      <text x="1226" y="566" fill="#FFFFFF" font-size="13" font-weight="700">dbo.sprint_results</text>
+      <text x="1486" y="565" fill="#E2E8F0" font-size="10.5" text-anchor="end">612 rows</text>
+      <rect x="1217" y="576" width="278" height="18" fill="#F5F3FF"/>
+      <rect x="1223" y="578.5" width="22" height="13" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.8"/>
+      <text x="1234" y="587.8" fill="#92400E" font-size="8.5" font-weight="700" text-anchor="middle">PK</text>
+      <text x="1250" y="589" fill="#0F172A" font-size="11.2" font-weight="700">resultId</text>
+      <text x="1487" y="589" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="1217" y="594" width="278" height="18" fill="#F8FAFC"/>
+      <rect x="1223" y="596.5" width="22" height="13" rx="3" fill="#DBEAFE" stroke="#3B82F6" stroke-width="0.8"/>
+      <text x="1234" y="605.8" fill="#1E40AF" font-size="8.5" font-weight="700" text-anchor="middle">FK</text>
+      <text x="1250" y="607" fill="#0F172A" font-size="11.2" font-weight="600">raceId</text>
+      <text x="1487" y="607" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="1223" y="614.5" width="22" height="13" rx="3" fill="#DBEAFE" stroke="#3B82F6" stroke-width="0.8"/>
+      <text x="1234" y="623.8" fill="#1E40AF" font-size="8.5" font-weight="700" text-anchor="middle">FK</text>
+      <text x="1250" y="625" fill="#0F172A" font-size="11.2" font-weight="600">driverId</text>
+      <text x="1487" y="625" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="1217" y="630" width="278" height="18" fill="#F8FAFC"/>
+      <rect x="1223" y="632.5" width="22" height="13" rx="3" fill="#DBEAFE" stroke="#3B82F6" stroke-width="0.8"/>
+      <text x="1234" y="641.8" fill="#1E40AF" font-size="8.5" font-weight="700" text-anchor="middle">FK</text>
+      <text x="1250" y="643" fill="#0F172A" font-size="11.2" font-weight="600">constructorId</text>
+      <text x="1487" y="643" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <text x="1226" y="661" fill="#334155" font-size="11.2" font-weight="400">number</text>
+      <text x="1487" y="661" class="mono" fill="#64748B" font-size="10" text-anchor="end">INT ?</text>
+      <rect x="1217" y="666" width="278" height="18" fill="#F8FAFC"/>
+      <text x="1226" y="679" fill="#334155" font-size="11.2" font-weight="400">grid</text>
+      <text x="1487" y="679" class="mono" fill="#64748B" font-size="10" text-anchor="end">INT ?</text>
+      <text x="1226" y="697" fill="#334155" font-size="11.2" font-weight="400">position</text>
+      <text x="1487" y="697" class="mono" fill="#64748B" font-size="10" text-anchor="end">INT ?</text>
+      <rect x="1217" y="702" width="278" height="18" fill="#F8FAFC"/>
+      <text x="1226" y="715" fill="#334155" font-size="11.2" font-weight="400">positionText</text>
+      <text x="1487" y="715" class="mono" fill="#475569" font-size="10" text-anchor="end">VARCHAR(10)</text>
+      <text x="1226" y="733" fill="#334155" font-size="11.2" font-weight="400">positionOrder</text>
+      <text x="1487" y="733" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="1217" y="738" width="278" height="18" fill="#F8FAFC"/>
+      <text x="1226" y="751" fill="#334155" font-size="11.2" font-weight="400">points</text>
+      <text x="1487" y="751" class="mono" fill="#475569" font-size="10" text-anchor="end">DECIMAL(6,2)</text>
+      <text x="1226" y="769" fill="#334155" font-size="11.2" font-weight="400">laps</text>
+      <text x="1487" y="769" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="1217" y="774" width="278" height="18" fill="#F8FAFC"/>
+      <text x="1226" y="787" fill="#334155" font-size="11.2" font-weight="400">time</text>
+      <text x="1487" y="787" class="mono" fill="#64748B" font-size="10" text-anchor="end">VARCHAR(20) ?</text>
+      <text x="1226" y="805" fill="#334155" font-size="11.2" font-weight="400">milliseconds</text>
+      <text x="1487" y="805" class="mono" fill="#64748B" font-size="10" text-anchor="end">BIGINT ?</text>
+      <rect x="1217" y="810" width="278" height="18" fill="#F8FAFC"/>
+      <text x="1226" y="823" fill="#334155" font-size="11.2" font-weight="400">fastestLap</text>
+      <text x="1487" y="823" class="mono" fill="#64748B" font-size="10" text-anchor="end">INT ?</text>
+      <text x="1226" y="841" fill="#334155" font-size="11.2" font-weight="400">fastestLapTime</text>
+      <text x="1487" y="841" class="mono" fill="#64748B" font-size="10" text-anchor="end">VARCHAR(20) ?</text>
+      <rect x="1217" y="846" width="278" height="18" fill="#F8FAFC"/>
+      <rect x="1223" y="848.5" width="22" height="13" rx="3" fill="#DBEAFE" stroke="#3B82F6" stroke-width="0.8"/>
+      <text x="1234" y="857.8" fill="#1E40AF" font-size="8.5" font-weight="700" text-anchor="middle">FK</text>
+      <text x="1250" y="859" fill="#0F172A" font-size="11.2" font-weight="600">statusId</text>
+      <text x="1487" y="859" class="mono" fill="#64748B" font-size="10" text-anchor="end">INT ?</text>
+      <text x="1226" y="877" fill="#334155" font-size="11.2" font-weight="400">rank</text>
+      <text x="1487" y="877" class="mono" fill="#64748B" font-size="10" text-anchor="end">INT ?</text>
+    </g>
+    <g id="table-status" filter="url(#shadow)">
+      <rect x="1612" y="286" width="280" height="74" rx="7" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.5"/>
+      <path d="M 1619 286 H 1885 Q 1892 286 1892 293 V 316 H 1612 V 293 Q 1612 286 1619 286 Z" fill="#1E40AF"/>
+      <text x="1622" y="306" fill="#FFFFFF" font-size="13" font-weight="700">dbo.status</text>
+      <text x="1882" y="305" fill="#E2E8F0" font-size="10.5" text-anchor="end">141 rows</text>
+      <rect x="1613" y="316" width="278" height="18" fill="#EFF6FF"/>
+      <rect x="1619" y="318.5" width="22" height="13" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.8"/>
+      <text x="1630" y="327.8" fill="#92400E" font-size="8.5" font-weight="700" text-anchor="middle">PK</text>
+      <text x="1646" y="329" fill="#0F172A" font-size="11.2" font-weight="700">statusId</text>
+      <text x="1883" y="329" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="1613" y="334" width="278" height="18" fill="#F8FAFC"/>
+      <text x="1622" y="347" fill="#334155" font-size="11.2" font-weight="400">status</text>
+      <text x="1883" y="347" class="mono" fill="#475569" font-size="10" text-anchor="end">VARCHAR(50)</text>
+    </g>
+    <g id="table-constructor_standings" filter="url(#shadow)">
+      <rect x="1612" y="520" width="280" height="164" rx="7" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.5"/>
+      <path d="M 1619 520 H 1885 Q 1892 520 1892 527 V 550 H 1612 V 527 Q 1612 520 1619 520 Z" fill="#B45309"/>
+      <text x="1622" y="540" fill="#FFFFFF" font-size="13" font-weight="700">dbo.constructor_standings</text>
+      <text x="1882" y="539" fill="#E2E8F0" font-size="10.5" text-anchor="end">4,443 rows</text>
+      <rect x="1613" y="550" width="278" height="18" fill="#FFFBEB"/>
+      <rect x="1619" y="552.5" width="22" height="13" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.8"/>
+      <text x="1630" y="561.8" fill="#92400E" font-size="8.5" font-weight="700" text-anchor="middle">PK</text>
+      <text x="1646" y="563" fill="#0F172A" font-size="11.2" font-weight="700">constructorStandingsId</text>
+      <text x="1883" y="563" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="1613" y="568" width="278" height="18" fill="#F8FAFC"/>
+      <rect x="1619" y="570.5" width="22" height="13" rx="3" fill="#DBEAFE" stroke="#3B82F6" stroke-width="0.8"/>
+      <text x="1630" y="579.8" fill="#1E40AF" font-size="8.5" font-weight="700" text-anchor="middle">FK</text>
+      <text x="1646" y="581" fill="#0F172A" font-size="11.2" font-weight="600">raceId</text>
+      <text x="1883" y="581" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="1619" y="588.5" width="22" height="13" rx="3" fill="#DBEAFE" stroke="#3B82F6" stroke-width="0.8"/>
+      <text x="1630" y="597.8" fill="#1E40AF" font-size="8.5" font-weight="700" text-anchor="middle">FK</text>
+      <text x="1646" y="599" fill="#0F172A" font-size="11.2" font-weight="600">constructorId</text>
+      <text x="1883" y="599" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="1613" y="604" width="278" height="18" fill="#F8FAFC"/>
+      <text x="1622" y="617" fill="#334155" font-size="11.2" font-weight="400">points</text>
+      <text x="1883" y="617" class="mono" fill="#475569" font-size="10" text-anchor="end">DECIMAL(6,2)</text>
+      <text x="1622" y="635" fill="#334155" font-size="11.2" font-weight="400">position</text>
+      <text x="1883" y="635" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="1613" y="640" width="278" height="18" fill="#F8FAFC"/>
+      <text x="1622" y="653" fill="#334155" font-size="11.2" font-weight="400">positionText</text>
+      <text x="1883" y="653" class="mono" fill="#475569" font-size="10" text-anchor="end">VARCHAR(10)</text>
+      <text x="1622" y="671" fill="#334155" font-size="11.2" font-weight="400">wins</text>
+      <text x="1883" y="671" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+    </g>
+    <g id="table-constructor_results" filter="url(#shadow)">
+      <rect x="1612" y="776" width="280" height="128" rx="7" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.5"/>
+      <path d="M 1619 776 H 1885 Q 1892 776 1892 783 V 806 H 1612 V 783 Q 1612 776 1619 776 Z" fill="#B45309"/>
+      <text x="1622" y="796" fill="#FFFFFF" font-size="13" font-weight="700">dbo.constructor_results</text>
+      <text x="1882" y="795" fill="#E2E8F0" font-size="10.5" text-anchor="end">4,432 rows</text>
+      <rect x="1613" y="806" width="278" height="18" fill="#FFFBEB"/>
+      <rect x="1619" y="808.5" width="22" height="13" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.8"/>
+      <text x="1630" y="817.8" fill="#92400E" font-size="8.5" font-weight="700" text-anchor="middle">PK</text>
+      <text x="1646" y="819" fill="#0F172A" font-size="11.2" font-weight="700">constructorResultsId</text>
+      <text x="1883" y="819" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="1613" y="824" width="278" height="18" fill="#F8FAFC"/>
+      <rect x="1619" y="826.5" width="22" height="13" rx="3" fill="#DBEAFE" stroke="#3B82F6" stroke-width="0.8"/>
+      <text x="1630" y="835.8" fill="#1E40AF" font-size="8.5" font-weight="700" text-anchor="middle">FK</text>
+      <text x="1646" y="837" fill="#0F172A" font-size="11.2" font-weight="600">raceId</text>
+      <text x="1883" y="837" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="1619" y="844.5" width="22" height="13" rx="3" fill="#DBEAFE" stroke="#3B82F6" stroke-width="0.8"/>
+      <text x="1630" y="853.8" fill="#1E40AF" font-size="8.5" font-weight="700" text-anchor="middle">FK</text>
+      <text x="1646" y="855" fill="#0F172A" font-size="11.2" font-weight="600">constructorId</text>
+      <text x="1883" y="855" class="mono" fill="#475569" font-size="10" text-anchor="end">INT</text>
+      <rect x="1613" y="860" width="278" height="18" fill="#F8FAFC"/>
+      <text x="1622" y="873" fill="#334155" font-size="11.2" font-weight="400">points</text>
+      <text x="1883" y="873" class="mono" fill="#475569" font-size="10" text-anchor="end">DECIMAL(6,2)</text>
+      <text x="1622" y="891" fill="#334155" font-size="11.2" font-weight="400">status</text>
+      <text x="1883" y="891" class="mono" fill="#64748B" font-size="10" text-anchor="end">VARCHAR(5) ?</text>
+    </g>
+  </g>
+
+  <!-- Crow's Foot Notation Legend -->
+  <g id="legend" filter="url(#shadow)">
+    <rect x="28" y="756" width="280" height="292" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+    <path d="M 36 756 H 300 Q 308 756 308 764 V 784 H 28 V 764 Q 28 756 36 756 Z" fill="#1E293B"/>
+    <text x="40" y="775" fill="#F8FAFC" font-size="12.5" font-weight="700">Crow's Foot Notation &amp; Key Legend</text>
+
+    <line x1="42" y1="806" x2="86" y2="806" stroke="#334155" stroke-width="2"/>
+    <line x1="49.0" y1="800.0" x2="49.0" y2="812.0" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+    <line x1="54.0" y1="800.0" x2="54.0" y2="812.0" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+    <text x="96" y="810" fill="#0F172A" font-size="11" font-weight="600">One &amp; Only One (NOT NULL FK)</text>
+    <line x1="42" y1="834" x2="86" y2="834" stroke="#D97706" stroke-width="2"/>
+    <line x1="49.0" y1="828.0" x2="49.0" y2="840.0" stroke="#D97706" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="57.0" cy="834.0" r="4.2" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+    <text x="96" y="838" fill="#0F172A" font-size="11" font-weight="600">Zero or One (Nullable FK)</text>
+    <line x1="42" y1="862" x2="86" y2="862" stroke="#334155" stroke-width="2"/>
+    <line x1="74.0" y1="862.0" x2="86.0" y2="868.5" stroke="#334155" stroke-width="1.9" stroke-linecap="round"/>
+    <line x1="74.0" y1="862.0" x2="86.0" y2="855.5" stroke="#334155" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="68.5" cy="862.0" r="4.2" fill="#FFFFFF" stroke="#334155" stroke-width="1.9"/>
+    <text x="96" y="866" fill="#0F172A" font-size="11" font-weight="600">Zero or Many (Child Rows)</text>
+
+    <line x1="40" y1="882" x2="296" y2="882" stroke="#E2E8F0" stroke-width="1"/>
+    <rect x="42" y="894" width="24" height="14" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+    <text x="54" y="904.5" fill="#92400E" font-size="8.5" font-weight="700" text-anchor="middle">PK</text>
+    <text x="74" y="905" fill="#334155" font-size="11">Primary Key</text>
+    <rect x="162" y="894" width="24" height="14" rx="3" fill="#DBEAFE" stroke="#3B82F6" stroke-width="0.9"/>
+    <text x="174" y="904.5" fill="#1E40AF" font-size="8.5" font-weight="700" text-anchor="middle">FK</text>
+    <text x="194" y="905" fill="#334155" font-size="11">Foreign Key</text>
+    <rect x="42" y="916" width="36" height="14" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+    <text x="60" y="926.5" fill="#92400E" font-size="8.5" font-weight="700" text-anchor="middle">PK,FK</text>
+    <text x="86" y="927" fill="#334155" font-size="10.5">Composite PK+FK  •  <tspan class="mono" fill="#64748B">?</tspan> = Nullable</text>
+
+    <line x1="40" y1="942" x2="296" y2="942" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="42" y="959" fill="#475569" font-size="10.5" font-weight="700">RELATIONSHIP LINE COLOR BY PARENT:</text>
+    <line x1="42" y1="976" x2="64" y2="976" stroke="#0D9488" stroke-width="3"/><text x="70" y="980" fill="#334155" font-size="11">races (8)</text>
+    <line x1="166" y1="976" x2="188" y2="976" stroke="#2563EB" stroke-width="3"/><text x="194" y="980" fill="#334155" font-size="11">drivers (6)</text>
+    <line x1="42" y1="998" x2="64" y2="998" stroke="#7C3AED" stroke-width="3"/><text x="70" y="1002" fill="#334155" font-size="11">constructors (5)</text>
+    <line x1="166" y1="998" x2="188" y2="998" stroke="#D97706" stroke-width="3"/><text x="194" y="1002" fill="#334155" font-size="11">status (2)</text>
+    <line x1="42" y1="1020" x2="64" y2="1020" stroke="#475569" stroke-width="3"/><text x="70" y="1024" fill="#334155" font-size="11">seasons &amp; circuits (2)</text>
+  </g>
+</svg>
