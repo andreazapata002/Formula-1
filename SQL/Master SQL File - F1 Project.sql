@@ -2,8 +2,19 @@
 -- At the time the dataset was downloaded and transformed, the latest race with results was the Las Vegas GP (Nov 22nd 2026)
 -- The Qatar and Abu Dhabi GP are in the dataset, but they haven't happened as of 11/26/26.
 
---  The queries below were originally exploratory queries to ensure the data is solid after the transformation script. 
---  They were improved to have additional high level information and will be turned into stored procedures.
+--------------------------------------------------------------------------------------------------------------------------
+
+--  The queries below were originally exploratory queries to ensure the data was solid after the transformation script. 
+--  They were improved to have additional information and techniques beyond a basic select.
+--  They were turned into stored procedures that can be narrowed down by year:
+
+EXEC usp_GetDrivers 2026
+
+EXEC usp_GetTeams 2026
+
+EXEC usp_GetRaces 2026
+
+--------------------------------------------------------------------------------------------------------------------------
 
 -- Exploratory Query #1: 
     -- Getting all the drivers and their cumulative wins / points.
@@ -33,7 +44,6 @@ ORDER BY points DESC
 -- Exploratory Query #2: 
     -- Getting all the teams and their cumulative wins/points.
 
--- ##### ISSUE TO FIX: Selecting WHERE position = 1 leaves out teams with no wins
 WITH Team_Race_Wins AS(
     SELECT
         constructorId,
@@ -47,11 +57,11 @@ SELECT
     c.name AS Team,
     c.nationality AS Country,
     SUM(cr.points) AS Points,
-    trw.Race_Wins AS RaceWins -- Now just selecting the column along with the sum of the constructor points
+    ISNULL(trw.Race_Wins, 0) AS RaceWins -- Instead of just selecting the column from the CTE, added ISNULL. Teams with no wins were showing NULL.
 FROM constructors c
 JOIN constructor_results cr
     ON c.constructorId = cr.constructorId
-JOIN Team_Race_Wins trw
+LEFT JOIN Team_Race_Wins trw -- Changed INNER JOIN to LEFT JOIN, since it was removing teams with no wins
     ON cr.constructorId = trw.constructorId
 GROUP BY 
     c.name,
@@ -89,7 +99,7 @@ JOIN PodiumScorers ps
     ON r.raceId = ps.raceId
 JOIN circuits c
     ON r.circuitId = c.circuitId
-    GROUP BY
+GROUP BY
     r.year,
     r.name,
     r.date,
@@ -99,16 +109,127 @@ ORDER BY r.date DESC
 
 --------------------------------------------------------------------------------------------------------------------------
 
---  Below are the queries to turn the original ones into stored procedures that can be run to narrow them down by year:
+--  Below are the queries used turn the original three into stored procedures:
+
+--------------------------------------------------------------------------------------------------------------------------
+
+-- Exploratory Query #1 Transformation: 
 
 DROP PROCEDURE IF EXISTS usp_GetDrivers
 
+GO
+
+CREATE PROCEDURE usp_GetDrivers 
+@Year INT = NULL
+AS
+BEGIN
+    SELECT
+        d.forename AS FirstName, 
+        d.surname AS LastName,
+        d.code AS DriverCode,
+        DATEDIFF(year, d.dob, GETDATE()) AS CurrentAge,
+        d.nationality AS Nationality,
+        COUNT(CASE WHEN r.position = 1 THEN 1 END) AS Wins, 
+        SUM(r.points) AS Points
+    FROM drivers d
+    JOIN results r
+        ON d.driverId = r.driverId
+    JOIN races rc
+        ON r.raceId = rc.raceId
+    WHERE rc.year = @Year -- Added year filter
+    GROUP BY
+        d.code,
+        d.forename,
+        d.surname,
+        d.dob,
+        d.nationality
+    ORDER BY points DESC
+END
+
+-- Exploratory Query #2 Transformation:
 
 DROP PROCEDURE IF EXISTS usp_GetTeams
 
+GO
+
+CREATE PROCEDURE usp_GetTeams 
+@Year INT = NULL
+AS
+BEGIN
+    WITH Team_Race_Wins AS(
+        SELECT
+            constructorId,
+            COUNT(*) AS Race_Wins
+        FROM results rs
+        JOIN races r 
+            ON rs.raceId = r.raceId
+        WHERE position = 1 AND year = @year -- Added year filter
+        GROUP BY constructorId
+    )
+    SELECT 
+        c.name AS Team,
+        c.nationality AS Country,
+        SUM(cr.points) AS Points,
+        ISNULL(trw.Race_Wins, 0) AS RaceWins 
+    FROM constructors c
+    JOIN constructor_results cr
+        ON c.constructorId = cr.constructorId
+    JOIN races r
+        ON cr.raceId = r.raceId
+    LEFT JOIN Team_Race_Wins trw 
+        ON cr.constructorId = trw.constructorId
+    WHERE r.year = @Year -- Added year filter
+    GROUP BY 
+        c.name,
+        c.nationality,
+        trw.Race_Wins
+    ORDER BY points DESC
+END
+
+-- Exploratory Query #3 Transformation: 
 
 DROP PROCEDURE IF EXISTS usp_GetRaces
 
+GO
+
+CREATE PROCEDURE usp_GetRaces
+@Year INT = NULL
+AS
+BEGIN
+    WITH PodiumScorers AS(
+        SELECT
+            r.raceId,
+            CONCAT('#', r.position,': ', d.surname) AS Podium
+        FROM drivers d
+        JOIN results r
+            ON d.driverId = r.driverId
+        WHERE r.position <= 3
+    )
+    SELECT
+        r.date AS RaceDate,
+        r.name AS RaceName,
+        c.name AS CircuitName,
+        STRING_AGG(ps.podium, ', ') WITHIN GROUP (ORDER BY ps.Podium) AS RacePodium,
+        CASE
+            WHEN c.country = 'USA'THEN 'United States'
+            WHEN c.country = 'UK' THEN 'United Kingdom'
+            WHEN c.country = 'UAE' THEN 'United Arab Emirates'
+            ELSE c.country
+        END AS Country
+    FROM races r
+    JOIN PodiumScorers ps
+        ON r.raceId = ps.raceId
+    JOIN circuits c
+        ON r.circuitId = c.circuitId
+    WHERE r.year = @year -- Added year filter
+    GROUP BY
+        r.year,
+        r.name,
+        r.date,
+        c.name,
+        c.country
+    ORDER BY r.date DESC
+END
 
 --------------------------------------------------------------------------------------------------------------------------
 
@@ -126,9 +247,9 @@ SELECT
     raceId,
     year,
     CASE 
-        WHEN year <= 2006 AND year <= 2013 THEN 1
-        WHEN year <= 2014 AND year <= 2021 THEN 2
-        WHEN year <= 2022 AND year <= 2025 THEN 3
+        WHEN year >= 2006 AND year <= 2013 THEN 1
+        WHEN year >= 2014 AND year <= 2021 THEN 2
+        WHEN year >= 2022 AND year <= 2025 THEN 3
         ELSE 4
     END AS era_num,
     CASE
