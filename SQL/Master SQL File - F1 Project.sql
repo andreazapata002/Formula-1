@@ -22,6 +22,9 @@ SELECT
 FROM drivers d
 JOIN results r
     ON d.driverId = r.driverId
+LEFT JOIN races rs 
+    ON r.raceId = rs.raceId
+WHERE rs.year = @year
 GROUP BY
     d.driverId,
     d.code,
@@ -29,31 +32,41 @@ GROUP BY
     d.surname,
     d.dob,
     d.nationality
-ORDER BY wins DESC
+ORDER BY points DESC
 
---###### WIP
+GO
+
 -- Exploratory Query #2: 
     -- Getting all the teams and their cumulative wins/points.
-
+WITH Team_Race_Wins AS(
+    SELECT
+        constructorId,
+        COUNT(*) AS Race_Wins
+    FROM results
+    WHERE position = 1
+    GROUP BY constructorId
+)
+-- A CTE was used to count all rows for each constructorId where the race position was 1
 SELECT 
     c.constructorId,
     c.name,
     c.nationality,
-    SUM(cr.points) points
+    SUM(cr.points) points,
+    trw.Race_Wins -- Now just selecting the column along with the sum of the constructor points
 FROM constructors c
 JOIN constructor_results cr
     ON c.constructorId = cr.constructorId
+JOIN Team_Race_Wins trw
+    ON cr.constructorId = trw.constructorId
 GROUP BY 
     c.constructorId,
     c.name,
-    c.nationality
+    c.nationality,
+    trw.Race_Wins
 ORDER BY points DESC
 
 -- Exploratory Query #3: 
     -- Getting all the races, removing country abbreviations, and adding the race the podium scorers.
-    -- A variable was used to better view each year.
-
---###### WIP
 
 SELECT
     r.raceId,
@@ -70,8 +83,16 @@ SELECT
 FROM races r
 JOIN circuits c
     ON r.circuitId = c.circuitId
-WHERE r.year = 2026
 ORDER BY r.date DESC
+
+GO
+
+-------------------------------------------------------------------------------------------------------------
+
+-- To build on the initial queries, below are some stored procedures that can be run to narrow them down by year:
+
+
+-------------------------------------------------------------------------------------------------------------
 
 -- From 2006 to current year, F1 has had four regulation changes.
 -- Regulation changes are exciting for fans because no one knows which drivers or teams (AKA: constructors) will come out on top.
@@ -94,13 +115,12 @@ SELECT
     END AS era_num,
     CASE
         WHEN year <= 2006 AND year <= 2013 THEN 'V8 Engine'
-        WHEN year <= 2014 AND year <= 2021 THEN 'Turbo Hybrid V6'
+        WHEN year <= 2014 AND year <= 2021 THEN 'Turbo Hybrid V6 Engine'
         WHEN year <= 2022 AND year <= 2025 THEN 'Ground Effect Chassis'
-        ELSE 'Mario Kart' 
+        ELSE 'Active Aero, AKA: Mario Kart' 
     END AS era_name
         -- Top drivers such as Verstappen have joked that the current regulations remind them of Mario Kart boost mushrooms.
-        -- We'll go with that name for era 4.
-        -- The actual term is "Active Aero".
+        -- We'll go with that name for era 4. The actual term is "Active Aero".
     FROM races;
 
 GO
@@ -109,8 +129,9 @@ GO
     --1 Top bad drivers: Which drivers had the most crashes and spins?
     --2 Is the home race curse real? Match drivers and their home races to analyze how many wins or points they scored.
     --3 Unluckiest drivers: Drivers with the most retirements caused by car issues.
-    --4 Top circuits by driver: Analyze which circuits do specific drivers perform better in.
-    --5 Worst circuits by driver: Analyze which circuits do specific drivers perform worse in.
-    --6 Races accross the world: Use the geographical data from the circuits table to show a map (if DBcode has that capability).
-    --7 Pit stops
-    --8 HAM VER BOT dominance: Analyze how many GPs did this famous trio take the podium. 
+    --4 Top and worst circuits by driver: Analyze which circuits do specific drivers perform better or worse in.
+    --5 Races accross the world: Use the geographical data from the circuits table to show a map (if DBcode has that capability).
+    --6 Pit stops
+    --7 HAM VER BOT dominance: Analyze how many GPs did this famous trio take the podium. 
+    --8 Which drivers have the best pole position to race win conversion rates?
+    --9 Which circuits have the highest and lowest pole to podium conversion rates?
