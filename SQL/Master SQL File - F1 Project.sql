@@ -2,31 +2,27 @@
 -- At the time the dataset was downloaded and transformed, the latest race with results was the Las Vegas GP (Nov 22nd 2026)
 -- The Qatar and Abu Dhabi GP are in the dataset, but they haven't happened as of 11/26/26.
 
---  The queries below are exploratory queries to ensure the data is solid after the transformation script:
+--  The queries below were originally exploratory queries to ensure the data is solid after the transformation script. 
+--  They were improved to have additional high level information and will be turned into stored procedures.
 
 -- Exploratory Query #1: 
     -- Getting all the drivers and their cumulative wins / points.
 
 SELECT
-    d.driverId,
-    d.code,
-    d.forename,
-    d.surname,
-    d.dob,
-    d.nationality,
-    COUNT(CASE WHEN r.position = 1 THEN 1 END) AS wins, 
+    d.forename AS FirstName, 
+    d.surname AS LastName,
+    d.code AS DriverCode,
+    DATEDIFF(year, d.dob, GETDATE()) AS CurrentAge,
+    d.nationality AS Nationality,
+    COUNT(CASE WHEN r.position = 1 THEN 1 END) AS Wins, 
     -- Using the driver standings to calculate the wins leads to inflated results.
     -- The standings are how each driver's stats are looking after each race.
     -- This is why a CASE WHEN with position = 1 is the most reliable way to look at wins.
-    SUM(r.points) AS points
+    SUM(r.points) AS Points
 FROM drivers d
 JOIN results r
     ON d.driverId = r.driverId
-LEFT JOIN races rs 
-    ON r.raceId = rs.raceId
-WHERE rs.year = @year
 GROUP BY
-    d.driverId,
     d.code,
     d.forename,
     d.surname,
@@ -34,10 +30,10 @@ GROUP BY
     d.nationality
 ORDER BY points DESC
 
-GO
-
 -- Exploratory Query #2: 
     -- Getting all the teams and their cumulative wins/points.
+
+-- ##### ISSUE TO FIX: Selecting WHERE position = 1 leaves out teams with no wins
 WITH Team_Race_Wins AS(
     SELECT
         constructorId,
@@ -48,51 +44,73 @@ WITH Team_Race_Wins AS(
 )
 -- A CTE was used to count all rows for each constructorId where the race position was 1
 SELECT 
-    c.constructorId,
-    c.name,
-    c.nationality,
-    SUM(cr.points) points,
-    trw.Race_Wins -- Now just selecting the column along with the sum of the constructor points
+    c.name AS Team,
+    c.nationality AS Country,
+    SUM(cr.points) AS Points,
+    trw.Race_Wins AS RaceWins -- Now just selecting the column along with the sum of the constructor points
 FROM constructors c
 JOIN constructor_results cr
     ON c.constructorId = cr.constructorId
 JOIN Team_Race_Wins trw
     ON cr.constructorId = trw.constructorId
 GROUP BY 
-    c.constructorId,
     c.name,
     c.nationality,
     trw.Race_Wins
 ORDER BY points DESC
 
 -- Exploratory Query #3: 
-    -- Getting all the races, removing country abbreviations, and adding the race the podium scorers.
+    -- Getting all the races, removing country abbreviations, and adding the the podium scorers for those races.
 
+WITH PodiumScorers AS(
+    SELECT
+        r.raceId,
+        --r.position AS PodiumPosition,
+        --d.surname AS podium,
+        CONCAT('#', r.position,': ', d.surname) AS Podium
+    FROM drivers d
+    JOIN results r
+        ON d.driverId = r.driverId
+    WHERE r.position <= 3
+)
 SELECT
-    r.raceId,
-    r.year,
-    r.name,
-    r.date,
-    c.name,
+    r.date AS RaceDate,
+    r.name AS RaceName,
+    c.name AS CircuitName,
+    STRING_AGG(ps.podium, ', ') WITHIN GROUP (ORDER BY ps.Podium) AS RacePodium,
     CASE
         WHEN c.country = 'USA'THEN 'United States'
         WHEN c.country = 'UK' THEN 'United Kingdom'
         WHEN c.country = 'UAE' THEN 'United Arab Emirates'
         ELSE c.country
-    END AS country
+    END AS Country
 FROM races r
+JOIN PodiumScorers ps
+    ON r.raceId = ps.raceId
 JOIN circuits c
     ON r.circuitId = c.circuitId
+    GROUP BY
+    r.year,
+    r.name,
+    r.date,
+    c.name,
+    c.country
 ORDER BY r.date DESC
 
-GO
+--------------------------------------------------------------------------------------------------------------------------
 
--------------------------------------------------------------------------------------------------------------
+--  Below are the queries to turn the original ones into stored procedures that can be run to narrow them down by year:
 
--- To build on the initial queries, below are some stored procedures that can be run to narrow them down by year:
+DROP PROCEDURE IF EXISTS usp_GetDrivers
 
 
--------------------------------------------------------------------------------------------------------------
+DROP PROCEDURE IF EXISTS usp_GetTeams
+
+
+DROP PROCEDURE IF EXISTS usp_GetRaces
+
+
+--------------------------------------------------------------------------------------------------------------------------
 
 -- From 2006 to current year, F1 has had four regulation changes.
 -- Regulation changes are exciting for fans because no one knows which drivers or teams (AKA: constructors) will come out on top.
@@ -135,3 +153,4 @@ GO
     --7 HAM VER BOT dominance: Analyze how many GPs did this famous trio take the podium. 
     --8 Which drivers have the best pole position to race win conversion rates?
     --9 Which circuits have the highest and lowest pole to podium conversion rates?
+
