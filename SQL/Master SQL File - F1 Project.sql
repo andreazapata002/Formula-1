@@ -1,11 +1,12 @@
 -- This Dataset is filtered from the 2006 Bahrain GP up to the 2026 Abu Dhabi GP.
 -- At the time the dataset was downloaded and transformed, the latest race with results was the Las Vegas GP (Nov 22nd 2026)
--- The Qatar and Abu Dhabi GP are in the dataset, but they have no results.
-
+-- The Qatar and Abu Dhabi GP are in the dataset, but they haven't happened as of 11/26/26.
 
 --  The queries below are exploratory queries to ensure the data is solid after the transformation script:
 
--- Getting all the drivers and their cumulative wins / points
+-- Exploratory Query #1: 
+    -- Getting all the drivers and their cumulative wins / points.
+
 SELECT
     d.driverId,
     d.code,
@@ -30,7 +31,10 @@ GROUP BY
     d.nationality
 ORDER BY wins DESC
 
--- Getting all the teams 
+--###### WIP
+-- Exploratory Query #2: 
+    -- Getting all the teams and their cumulative wins/points.
+
 SELECT 
     c.constructorId,
     c.name,
@@ -45,7 +49,12 @@ GROUP BY
     c.nationality
 ORDER BY points DESC
 
---Getting all the 2026 races and removing country abbreviations
+-- Exploratory Query #3: 
+    -- Getting all the races, removing country abbreviations, and adding the race the podium scorers.
+    -- A variable was used to better view each year.
+
+--###### WIP
+
 SELECT
     r.raceId,
     r.year,
@@ -53,9 +62,9 @@ SELECT
     r.date,
     c.name,
     CASE
-        WHEN c.country = 'USA'THEN REPLACE(c.country, 'USA', 'United States')
-        WHEN c.country = 'UK' THEN REPLACE(c.country, 'UK', 'United Kingdom')
-        WHEN c.country = 'UAE' THEN REPLACE(c.country, 'UAE', 'United Arab Emirates')
+        WHEN c.country = 'USA'THEN 'United States'
+        WHEN c.country = 'UK' THEN 'United Kingdom'
+        WHEN c.country = 'UAE' THEN 'United Arab Emirates'
         ELSE c.country
     END AS country
 FROM races r
@@ -63,3 +72,30 @@ JOIN circuits c
     ON r.circuitId = c.circuitId
 WHERE r.year = 2026
 ORDER BY r.date DESC
+
+-- From 2006 to current year, F1 has had four regulation changes.
+-- Regulation changes are exciting for fans because no one knows which drivers or teams (AKA: constructors) will come out on top.
+-- The query below is creating a view 
+
+DROP VIEW IF EXISTS vRegulationEras
+
+GO
+
+CREATE VIEW vRegulationEras AS
+SELECT
+    raceId,
+    year,
+    CASE WHEN
+        year =< 2006 AND year =< 2013 THEN 1
+        year =< 2014 AND year =< 2021 THEN 2
+        year =< 2022 AND year =< 2025 THEN 3
+        year =< 2006 AND year =< 2013 THEN 4
+
+-- Query ideas:
+    --1 Top bad drivers: Which drivers had the most crashes and spins?
+    --2 Is the home race curse real? Match drivers and their home races to analyze how many wins or points they scored.
+    --3 Unluckiest drivers: Drivers with the most retirements caused by car issues.
+    --4 Top circuits by driver: Analyze which circuits do specific drivers perform better in.
+    --5 Worst circuits by driver: Analyze which circuits do specific drivers perform worse in.
+    --6 Races accross the world: Use the geographical data from the circuits table to show a map (if DBcode has that capability).
+    --7 Pit stops
