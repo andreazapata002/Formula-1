@@ -26,10 +26,12 @@ SELECT
     DATEDIFF(year, d.dob, GETDATE()) AS CurrentAge,
     d.nationality AS Nationality,
     COUNT(CASE WHEN r.position = 1 THEN 1 END) AS Wins, 
-    -- Using the driver standings to calculate the wins leads to inflated results.
-    -- The standings are how each driver's stats are looking after each race.
-    -- This is why a CASE WHEN with position = 1 is the most reliable way to look at wins.
-    SUM(r.points) AS Points
+    -- Using the driver standings to calculate the wins leads to inflated results. The standings are how each driver's stats are looking after each race.
+    -- This is why a CASE WHEN with position = 1 is the most reliable way to look at wins and podiums.
+    COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) AS Podiums,
+    ISNULL(CAST(AVG(r.position*1.00) AS DECIMAL (10,2)), 0) AS AvgPosition,
+    SUM(r.points) AS Points,
+    ISNULL(CAST(AVG(r.points*1.00) AS DECIMAL (10,2)), 0) AS AvgPoints
 FROM drivers d
 JOIN results r
     ON d.driverId = r.driverId
@@ -125,12 +127,16 @@ AS
 BEGIN
     SELECT
         d.forename AS FirstName, 
-        d.surname AS LastName,
-        d.code AS DriverCode,
-        DATEDIFF(year, d.dob, GETDATE()) AS CurrentAge,
-        d.nationality AS Nationality,
-        COUNT(CASE WHEN r.position = 1 THEN 1 END) AS Wins, 
-        SUM(r.points) AS Points
+    d.surname AS LastName,
+    d.code AS DriverCode,
+    DATEDIFF(year, d.dob, GETDATE()) AS CurrentAge,
+    d.nationality AS Nationality,
+    COUNT(CASE WHEN r.position = 1 THEN 1 END) AS Wins, 
+    COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) AS Podiums,
+    ISNULL(CAST(AVG(r.position*1.00) AS DECIMAL (10,2)), 0) AS AvgPosition,
+        --
+    SUM(r.points) AS Points,
+    ISNULL(CAST(AVG(r.points*1.00) AS DECIMAL (10,2)), 0) AS AvgPoints
     FROM drivers d
     JOIN results r
         ON d.driverId = r.driverId
