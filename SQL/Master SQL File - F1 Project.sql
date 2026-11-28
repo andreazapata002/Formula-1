@@ -446,7 +446,28 @@ SELECT
 FROM #CountryMapping
 ORDER BY Country ASC
 
--- Which countries produced the best or worst drivers in the motorsport?
+-- Which countries have the most point producing drivers in the motorsport?
+WITH DriverStats AS(
+    SELECT
+            CONCAT(d.code, ' | ', d.forename, ' ', d.surname) AS Driver,
+            COUNT(CASE WHEN r.position = 1 THEN 1 END) AS Wins, 
+            COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) AS Podiums,
+            SUM(r.points) AS Points,
+            d.nationality AS DriverNationality
+    FROM results r
+    JOIN drivers d
+        ON r.driverId = d.driverId
+GROUP BY 
+    CONCAT(d.code, ' | ', d.forename, ' ', d.surname),
+    d.Nationality
+),
+Top3DriversPerCountry AS(
+    SELECT
+        STRING_AGG(Driver, ',') WITHIN GROUP (ORDER BY Points) AS Top3,
+        DriverNationality
+    FROM DriverStats
+)
+
 
 SELECT
     cm.Country,
@@ -461,7 +482,6 @@ LEFT JOIN #CountryMapping cm
 GROUP BY 
     cm.Country
 ORDER BY Points DESC
-  
 
 
 --------------------------------------------------------------------------------------------------------------------------
