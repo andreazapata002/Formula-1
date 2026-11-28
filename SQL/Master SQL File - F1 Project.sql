@@ -305,27 +305,71 @@ GROUP BY
     d.nationality
 ORDER BY points DESC
 
+GO
+
 -- Which teams were dominant in the constructor championships accross the eras?
 
+DECLARE @era_num INT
+SET @era_num = 1
 
--- ## NEED TO FIX
-SELECT
-    ve.era_name AS Era,
+SELECT DISTINCT
+    era_num,
+    era_name
+FROM vRegulationEras
+WHERE era_num = @era_num
+
+SELECT TOP 5
     c.name AS Team,
     SUM(cr.points) AS ConstructorPoints,
-    SUM(cr.points) OVER () AS TotalEraPoints,
-    SUM(cr.points) / SUM(cr.points) OVER() AS PctTotal
+    SUM(SUM(cr.points)) OVER () AS TotalEraPoints,
+    CONCAT(
+    CAST(SUM(cr.points)*100 / SUM(SUM(cr.points)) OVER(PARTITION BY era_num)
+    AS DECIMAL (5,2)
+    ), '%') AS PctTotal
 FROM constructors c
 JOIN constructor_results cr
     ON c.constructorId = cr.constructorId
 JOIN vRegulationEras ve
     ON cr.raceId = ve.raceId
+WHERE era_num = @era_num
 GROUP BY
-    ve.era_name,
+    ve.era_num,
     c.name
+ORDER BY ConstructorPoints DESC
 
+GO
 
+-- Which drivers were dominant in the driver championships accross the eras?
 
+DECLARE @era_num INT
+SET @era_num = 1
+
+SELECT DISTINCT
+    era_num,
+    era_name
+FROM vRegulationEras
+WHERE era_num = @era_num
+
+SELECT TOP 5
+    d.code AS DriverCode,
+    SUM(r.points) AS DriverPoints,
+    SUM(SUM(r.points)) OVER () AS TotalEraPoints,
+    CONCAT(
+    CAST(SUM(r.points)*100 / SUM(SUM(r.points)) OVER(PARTITION BY era_num)
+    AS DECIMAL (5,2)
+    ), '%') AS PctTotal
+FROM drivers d
+JOIN results r
+    ON d.driverId = r.driverId
+JOIN vRegulationEras ve
+    ON r.raceId = ve.raceId
+WHERE era_num = @era_num
+GROUP BY
+    d.code,
+    d.name
+ORDER BY DriverPoints DESC
+
+GO
 
 --------------------------------------------------------------------------------------------------------------------------
 
