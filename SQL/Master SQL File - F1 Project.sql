@@ -12,10 +12,12 @@ EXEC usp_GetDrivers 2026 -- Exploratory Query 1
 
 EXEC usp_GetTeams 2026 -- Exploratory Query 2
 
-EXEC usp_GetRaces 2026 -- Exploratory Query 3
+EXEC usp_GetRaces 2007 -- Exploratory Query 3
 
 -- Procedures using the vRegulationEras view
 
+
+-- Procedures using the vRegulationEras view
 
 --------------------------------------------------------------------------------------------------------------------------
 
@@ -376,6 +378,45 @@ GROUP BY
 ORDER BY DriverPoints DESC
 
 GO
+
+--------------------------------------------------------------------------------------------------------------------------
+
+-- The goal of the queries below is to explore the point spread across countries / nationalities.
+-- This will let us see which countries produce the top performers.
+
+--------------------------------------------------------------------------------------------------------------------------
+
+--Checking how many nationalities are in the dataset.
+SELECT DISTINCT
+    Nationality,
+    COUNT(Nationality) AS Drivers
+FROM drivers
+GROUP BY Nationality
+ORDER BY Drivers DESC
+
+
+
+SELECT
+    d.forename AS FirstName, 
+    d.surname AS LastName,
+    d.code AS DriverCode,
+    DATEDIFF(year, d.dob, GETDATE()) AS CurrentAge,
+    d.nationality AS Nationality,
+    COUNT(CASE WHEN r.position = 1 THEN 1 END) AS Wins, 
+    COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) AS Podiums,
+    ISNULL(CAST(AVG(r.position*1.00) AS DECIMAL (10,2)), 0) AS AvgPosition,
+    SUM(r.points) AS Points,
+    ISNULL(CAST(AVG(r.points*1.00) AS DECIMAL (10,2)), 0) AS AvgPoints
+FROM drivers d
+JOIN results r
+    ON d.driverId = r.driverId
+GROUP BY
+    d.code,
+    d.forename,
+    d.surname,
+    d.dob,
+    d.nationality
+ORDER BY points DESC
 
 --------------------------------------------------------------------------------------------------------------------------
 
