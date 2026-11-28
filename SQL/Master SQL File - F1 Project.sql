@@ -21,10 +21,24 @@ EXEC usp_GetTeams @year = NULL
 EXEC usp_GetRaces NULL
 -- -> leave NULL for all or pass a year (between 2006 and 2026)
 
--- Procedures using the vRegulationEras view
+-- #### Procedures using the vRegulationEras view ####
+-- They must be run with from eras 1 through 4.
+-- The reason it was designed like that is that the amount of points awarded per win is not the same through eras. 
+-- Although the difference may not be huge, leaving eras by themselves is a good way to compare apples to apples.
 
+-- #4 Era view creation -> It can be found in its own category below.
 
--- Procedure using the #CountryMapping temp table
+-- #5 Which drivers dominated accross the regulation changes? 
+EXEC usp_GetDriverEraPoints 3
+
+-- #6 By percentage of points, which teams were dominant in the constructor championships accross the eras?
+EXEC usp_GetConstructorEraDominance 2
+
+-- #7 Which drivers were dominant in the driver championships accross the eras?
+
+EXEC usp_GetDriverEraDominance 2
+
+-- #### Procedure using the #CountryMapping temp table ####
 
 EXEC usp_GetCountryDrivers
 
@@ -288,11 +302,16 @@ EXEC usp_GetCountryDrivers
 
 --------------------------------------------------------------------------------------------------------------------------
 
--- #5 Which drivers scored the most points accross the regulation changes? 
+-- #5 Which drivers dominated accross the regulation changes? 
 
-    DECLARE @era_num INT
-    SET @era_num = 1
+DROP PROCEDURE IF EXISTS usp_GetDriverEraPoints
 
+GO
+
+CREATE PROCEDURE usp_GetDriverEraPoints
+@era_num INT = NULL
+AS
+BEGIN
     SELECT DISTINCT
         era_num,
         era_name
@@ -321,52 +340,64 @@ EXEC usp_GetCountryDrivers
         d.dob,
         d.nationality
     ORDER BY points DESC
+END
 
-    GO
+GO
 
 -- #6 Which teams were dominant in the constructor championships accross the eras?
 
-    DECLARE @era_num INT
-    SET @era_num = 1
+DROP PROCEDURE IF EXISTS usp_GetConstructorEraDominance
 
-    SELECT DISTINCT
-        era_num,
-        era_name
-    FROM vRegulationEras
-    WHERE era_num = @era_num
+GO
 
-    SELECT TOP 5
-        DENSE_RANK() OVER (ORDER BY SUM(cr.points) DESC) AS ConstructorRank,
-        c.name AS Team,
-        SUM(cr.points) AS ConstructorPoints,
-        SUM(SUM(cr.points)) OVER () AS TotalEraPoints,
-        CONCAT(
-        CAST(SUM(cr.points)*100 / SUM(SUM(cr.points)) OVER(PARTITION BY era_num)
-        AS DECIMAL (5,2)
-        ), '%') AS PctTotal
-    FROM constructors c
-    JOIN constructor_results cr
-        ON c.constructorId = cr.constructorId
-    JOIN vRegulationEras ve
-        ON cr.raceId = ve.raceId
-    WHERE era_num = @era_num
-    GROUP BY
-        ve.era_num,
-        c.name
-    ORDER BY ConstructorPoints DESC
+CREATE PROCEDURE usp_GetConstructorEraDominance
+@era_num INT = NULL
+AS
+BEGIN
+        SELECT DISTINCT
+            era_num,
+            era_name
+        FROM vRegulationEras
+        WHERE era_num = @era_num
 
-    GO
+        SELECT TOP 5
+            DENSE_RANK() OVER (ORDER BY SUM(cr.points) DESC) AS ConstructorRank,
+            c.name AS Team,
+            SUM(cr.points) AS ConstructorPoints,
+            SUM(SUM(cr.points)) OVER () AS TotalEraPoints,
+            CONCAT(
+            CAST(SUM(cr.points)*100 / SUM(SUM(cr.points)) OVER(PARTITION BY era_num)
+            AS DECIMAL (5,2)
+            ), '%') AS PctTotal
+        FROM constructors c
+        JOIN constructor_results cr
+            ON c.constructorId = cr.constructorId
+        JOIN vRegulationEras ve
+            ON cr.raceId = ve.raceId
+        WHERE era_num = @era_num
+        GROUP BY
+            ve.era_num,
+            c.name
+        ORDER BY ConstructorPoints DESC
+END
+
+GO
 
 -- #7 Which drivers were dominant in the driver championships accross the eras?
 
-    DECLARE @era_num INT
-    SET @era_num = 4
+DROP PROCEDURE IF EXISTS usp_GetDriverEraDominance
 
-    SELECT DISTINCT
-        era_num,
-        era_name
-    FROM vRegulationEras
-    WHERE era_num = @era_num
+GO
+
+CREATE PROCEDURE usp_GetDriverEraDominance
+@era_num INT = NULL
+AS
+BEGIN
+        SELECT DISTINCT
+            era_num,
+            era_name
+        FROM vRegulationEras
+        WHERE era_num = @era_num
 
     SELECT TOP 5
         DENSE_RANK() OVER (ORDER BY SUM(r.points) DESC) AS DriverRank,
@@ -388,8 +419,7 @@ EXEC usp_GetCountryDrivers
         d.code,
         CONCAT(d.code, ' | ', d.forename, ' ', d.surname)
     ORDER BY DriverPoints DESC
-
-    GO
+END
 
 --------------------------------------------------------------------------------------------------------------------------
 
@@ -411,7 +441,7 @@ DROP PROCEDURE IF EXISTS usp_GetCountryDrivers
 
 GO
 
--- #9 and #10 are wrapped by usp_GetCountryDriver to execute the temp table creation and chained CTEs
+-- #9 and #10 are wrapped by the same usp_GetCountryDriver procedure below to execute the temp table creation and chained CTEs all at once, from the top
 
 CREATE PROCEDURE usp_GetCountryDrivers
 AS
