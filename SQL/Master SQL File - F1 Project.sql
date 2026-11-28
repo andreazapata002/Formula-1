@@ -386,14 +386,57 @@ GO
 
 --------------------------------------------------------------------------------------------------------------------------
 
---Checking how many nationalities are in the dataset.
+--Checking how many nationalities are in the dataset and leaving the data staged for the temp table creation.
 SELECT DISTINCT
-    Nationality,
+    CONCAT('(', Nationality , ', Country','),') AS Nationality,
     COUNT(Nationality) AS Drivers
 FROM drivers
 GROUP BY Nationality
 ORDER BY Drivers DESC
 
+-- Making a temp table to map nationalities to countries. 
+
+DROP TABLE IF EXISTS #CountryMapping
+
+GO
+
+CREATE TABLE #CountryMapping (
+    Nationality VARCHAR (50),
+    Country VARCHAR (50)
+)
+
+INSERT INTO #CountryMapping
+    (Nationality, Country) VALUES -- Simply copied the nationality output from the previous query and added the rest of the query
+    ('British', 'United Kingdom'),
+    ('German', 'Germany'),
+    ('Brazilian', 'Brazil'),
+    ('French', Country),
+    ('Japanese', Country),
+    ('Italian', Country),
+    ('Dutch', Country),
+    ('Spanish', Country),
+    ('Australian', Country),
+    ('Russian', Country),
+    ('American', Country),
+    ('Canadian', Country),
+    ('Finnish', Country),
+    ('Austrian', Country),
+    ('Belgian', Country),
+    ('Indian', Country),
+    ('Mexican', Country),
+    ('New Zealander', Country),
+    ('Argentinian' , Country),
+    ('Chinese', Country),
+    ('Colombian', Country),
+    ('Danish', Country),
+    ('Indonesian', Country),
+    ('Monegasque', Country),
+    ('Polish', Country),
+    ('Portuguese', Country),
+    ('Swedish', Country),
+    ('Swiss', Country),
+    ('Thai', Country),
+    ('Venezuelan', Country)
 
 
 SELECT
