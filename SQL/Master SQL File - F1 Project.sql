@@ -134,7 +134,6 @@ BEGIN
     COUNT(CASE WHEN r.position = 1 THEN 1 END) AS Wins, 
     COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) AS Podiums,
     ISNULL(CAST(AVG(r.position*1.00) AS DECIMAL (10,2)), 0) AS AvgPosition,
-        --
     SUM(r.points) AS Points,
     ISNULL(CAST(AVG(r.points*1.00) AS DECIMAL (10,2)), 0) AS AvgPoints
     FROM drivers d
@@ -259,16 +258,52 @@ SELECT
         ELSE 4
     END AS era_num,
     CASE
-        WHEN year <= 2006 AND year <= 2013 THEN 'V8 Engine'
-        WHEN year <= 2014 AND year <= 2021 THEN 'Turbo Hybrid V6 Engine'
-        WHEN year <= 2022 AND year <= 2025 THEN 'Ground Effect Chassis'
+        WHEN year >= 2006 AND year <= 2013 THEN 'V8 Engine'
+        WHEN year >= 2014 AND year <= 2021 THEN 'Turbo Hybrid V6 Engine'
+        WHEN year >= 2022 AND year <= 2025 THEN 'Ground Effect Chassis'
         ELSE 'Active Aero, AKA: Mario Kart' 
     END AS era_name
         -- Top drivers such as Verstappen have joked that the current regulations remind them of Mario Kart boost mushrooms.
         -- We'll go with that name for era 4. The actual term is "Active Aero".
-    FROM races;
+    FROM races
 
 GO
+
+-- Now going to take the first exploratory query and tweak it to use the view:
+
+DECLARE @era_num INT
+SET @era_num = 4
+
+SELECT DISTINCT
+    era_num,
+    era_name
+FROM vRegulationEras
+WHERE era_num = @era_num
+
+SELECT
+    d.forename AS FirstName, 
+    d.surname AS LastName,
+    d.code AS DriverCode,
+    COUNT(CASE WHEN r.position = 1 THEN 1 END) AS Wins, 
+    COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) AS Podiums,
+    ISNULL(CAST(AVG(r.position*1.00) AS DECIMAL (10,2)), 0) AS AvgPosition,
+    SUM(r.points) AS Points,
+    ISNULL(CAST(AVG(r.points*1.00) AS DECIMAL (10,2)), 0) AS AvgPoints
+FROM drivers d
+JOIN results r
+    ON d.driverId = r.driverId
+JOIN vRegulationEras re -- Joining the era view
+    ON r.raceId = re.raceId
+WHERE re.era_num = @era_num -- Filtering based on the number passed to the variable
+GROUP BY
+    d.code,
+    d.forename,
+    d.surname,
+    d.dob,
+    d.nationality
+ORDER BY points DESC
+
+--------------------------------------------------------------------------------------------------------------------------
 
 -- Query ideas:
     --1 Top bad drivers: Which drivers had the most crashes and spins?
