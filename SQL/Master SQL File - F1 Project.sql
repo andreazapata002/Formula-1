@@ -449,19 +449,19 @@ ORDER BY Country ASC
 -- Which countries produced the best or worst drivers in the motorsport?
 
 SELECT
-    COUNT(CASE WHEN r.position = 1 THEN 1 END) OVER(PARTITION BY cm.Country)  AS Wins, 
-    COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) OVER(PARTITION BY cm.Country) AS Podiums,
-    SUM(r.points) OVER(PARTITION BY cm.Country) Points,
-    COUNT(CASE WHEN r.position = 1 THEN 1 END) OVER(PARTITION BY cm.Country) AS QualifyingPoles
+    cm.Country,
+    COUNT(CASE WHEN r.position = 1 THEN 1 END) AS Wins, 
+    COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) AS Podiums,
+    SUM(r.points) AS Points
 FROM results r
-
-GROUP BY
-    d.code,
-    d.forename,
-    d.surname,
-    d.dob,
-    d.nationality
-ORDER BY points DESC
+JOIN drivers d
+    ON r.driverId = d.driverId
+LEFT JOIN #CountryMapping cm 
+    ON d.nationality = cm.Nationality
+GROUP BY 
+    cm.Country
+ORDER BY Points DESC
+  
 
 
 --------------------------------------------------------------------------------------------------------------------------
