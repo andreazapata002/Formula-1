@@ -8,20 +8,22 @@
 --  They were improved to have additional information and techniques beyond a basic select.
 --  They were turned into stored procedures that can be narrowed down by year:
 
--- #1 Get all drivers and their stats by year, and/or code: 
-EXEC usp_GetDrivers @year = NULL, @drivercode = NULL
+-- #1 Get all drivers and their stats by year, and/or code.
 
--- -> leave NULL for all, pass a year (between 2006 and 2026) and/or pass driver code (IE: HAM, VER, FIS, WEB) 
+EXEC usp_GetDrivers @year = NULL, @drivercode = NULL -- -> leave NULL for all, pass a year (between 2006 and 2026) and/or pass driver code (IE: HAM, VER, FIS, WEB) 
 
--- #2 
-EXEC usp_GetTeams @year = NULL
--- -> leave NULL for all or pass a year (between 2006 and 2026)
+-- #2 Get all teams with their cumulative points and wins.
 
--- #3 
-EXEC usp_GetRaces NULL
--- -> leave NULL for all or pass a year (between 2006 and 2026)
+EXEC usp_GetTeams @year = NULL -- -> leave NULL for all or pass a year (between 2006 and 2026)
+
+-- #3 Get all race infoemation and podium scorers
+
+EXEC usp_GetRaces NULL -- -> leave NULL for all or pass a year (between 2006 and 2026)
+
+--------------------------------------------------------------------------------------------------------------------------
 
 -- #### Procedures using the vRegulationEras view ####
+
 -- They must be run with from eras 1 through 4.
 -- The reason it was designed like that is that the amount of points awarded per win is not the same through eras. 
 -- Although the difference may not be huge, leaving eras by themselves is a good way to compare apples to apples.
@@ -29,16 +31,26 @@ EXEC usp_GetRaces NULL
 -- #4 Era view creation -> It can be found in its own category below.
 
 -- #5 Which drivers dominated accross the regulation changes? 
+
 EXEC usp_GetDriverEraPoints 3
 
 -- #6 By percentage of points, which teams were dominant in the constructor championships accross the eras?
+
 EXEC usp_GetConstructorEraDominance 2
 
 -- #7 Which drivers were dominant in the driver championships accross the eras?
 
 EXEC usp_GetDriverEraDominance 2
 
+--------------------------------------------------------------------------------------------------------------------------
+
 -- #### Procedure using the #CountryMapping temp table ####
+
+-- #8 Was just a query checking how many nationalities are in the dataset to map them in a temp table -> It can be found in its own category below.
+
+-- #9 is a query creating a temp table mapping the nationalities from #8 to their countries, to enable grouping by countries. -> It can be found in its own category below.
+
+-- #10 Which countries have the most point producing drivers in the motorsport, and how do their top performers contribute to the overall score of for the country? 
 
 EXEC usp_GetCountryDrivers
 
@@ -423,8 +435,7 @@ END
 
 --------------------------------------------------------------------------------------------------------------------------
 
--- The goal of the queries below is to explore the point spread across countries / nationalities.
--- This will let us see which countries produce the top performers.
+-- The goal of the queries below is to explore the point and driver spread across countries / nationalities.
 
 --------------------------------------------------------------------------------------------------------------------------
 
@@ -476,7 +487,7 @@ BEGIN
             ('Indian', 'India'),
             ('Mexican', 'Mexico'),
             ('New Zealander', 'New Zealand'),
-            ('Argentinian' , 'Argetina'),
+            ('Argentinian' , 'Argentina'),
             ('Chinese', 'China'),
             ('Colombian', 'Colombia'),
             ('Danish', 'Denmark'),
@@ -489,8 +500,9 @@ BEGIN
             ('Thai', 'Thailand'),
             ('Venezuelan', 'Venezuela');
 
--- #10 Which countries have the most point producing drivers in the motorsport? Using chained CTEs to get the top 3 drivers per country.
+-- #10 Which countries have the most point producing drivers in the motorsport, and how do their top performers contribute to the overall score of for the country? 
 
+    --Using chained CTEs to get the top 3 drivers per country.
         WITH DriverStats AS( -- Getting driver stats and adding row number based on points
             SELECT
                     d.driverId,
