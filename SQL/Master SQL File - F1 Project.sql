@@ -447,7 +447,7 @@ FROM #CountryMapping
 ORDER BY Country ASC
 
 -- Which countries have the most point producing drivers in the motorsport? Using chained CTEs to get the top 3 drivers per country.
-WITH DriverStats AS(
+WITH DriverStats AS( -- Getting driver stats and adding row number based on points
     SELECT
             CONCAT(d.code, ' | ', d.forename, ' ', d.surname) AS Driver,
             ROW_NUMBER() OVER (PARTITION by d.nationality ORDER BY SUM(r.points) DESC) AS RankWithinCountry,
@@ -462,13 +462,26 @@ GROUP BY
     CONCAT(d.code, ' | ', d.forename, ' ', d.surname),
     d.Nationality
 ),
-Top3DriversPerCountry AS(
+Top3 AS( -- Narrowing down to the top 3 within the country
     SELECT TOP 3
         STRING_AGG(Driver, ',') WITHIN GROUP (ORDER BY Points) AS Top3,
-        DriverNationality
+        DriverNationality AS T3_Nationality
     FROM DriverStats
+    WHERE RankWithinCountry <= 3
+    GROUP BY DriverNationality
 )
-
+SELECT
+    cm.country,
+    ds.Wins,
+    ds.Podiums,
+    ds.Points,
+    t3.Top3
+FROM DriverStats ds
+LEFT JOIN #CountryMapping cm
+    ON ds.DriverNationality = cm.Nationality
+LEFT JOIN Top3 t3
+    ON cm.Nationality = T3_Nationality
+ORDER BY ds.Points DESC, cm.Country ASC
 
 
 SELECT
