@@ -386,7 +386,8 @@ GO
 
 --------------------------------------------------------------------------------------------------------------------------
 
---Checking how many nationalities are in the dataset and leaving the data staged for the temp table creation.
+-- Checking how many nationalities are in the dataset and leaving the data a little staged for the temp table creation.
+
 SELECT DISTINCT
     CONCAT('(', Nationality , ', Country','),') AS Nationality,
     COUNT(Nationality) AS Drivers
@@ -438,25 +439,22 @@ INSERT INTO #CountryMapping
     ('Thai', 'Thailand'),
     ('Venezuelan', 'Venezuela')
 
+-- Testing the temp table
+
 SELECT
-    CONCAT(Nationality,', ', Country) AS CountryMapping
+    CONCAT(Nationality,', ', Country) AS CountryMapping 
 FROM #CountryMapping
 ORDER BY Country ASC
 
+-- Which countries produced the best or worst drivers in the motorsport?
+
 SELECT
-    d.forename AS FirstName, 
-    d.surname AS LastName,
-    d.code AS DriverCode,
-    DATEDIFF(year, d.dob, GETDATE()) AS CurrentAge,
-    d.nationality AS Nationality,
-    COUNT(CASE WHEN r.position = 1 THEN 1 END) AS Wins, 
-    COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) AS Podiums,
-    ISNULL(CAST(AVG(r.position*1.00) AS DECIMAL (10,2)), 0) AS AvgPosition,
-    SUM(r.points) AS Points,
-    ISNULL(CAST(AVG(r.points*1.00) AS DECIMAL (10,2)), 0) AS AvgPoints
-FROM drivers d
-JOIN results r
-    ON d.driverId = r.driverId
+    COUNT(CASE WHEN r.position = 1 THEN 1 END) OVER(PARTITION BY cm.Country)  AS Wins, 
+    COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) OVER(PARTITION BY cm.Country) AS Podiums,
+    SUM(r.points) OVER(PARTITION BY cm.Country) Points,
+    COUNT(CASE WHEN r.position = 1 THEN 1 END) OVER(PARTITION BY cm.Country) AS QualifyingPoles
+FROM results r
+
 GROUP BY
     d.code,
     d.forename,
@@ -464,6 +462,7 @@ GROUP BY
     d.dob,
     d.nationality
 ORDER BY points DESC
+
 
 --------------------------------------------------------------------------------------------------------------------------
 
