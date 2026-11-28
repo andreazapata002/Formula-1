@@ -564,8 +564,8 @@ END
     --4 Top and worst circuits by driver: Analyze which circuits do specific drivers perform better or worse in.
     --5 Races accross the world: Use the geographical data from the circuits table to show a map (if DBcode has that capability).
     --6 Pit stops
-    --7 HAM VER BOT dominance: Analyze how many GPs did this famous trio take the podium. 
-    --8 Which drivers have the best pole position to race win conversion rates?
-    --9 Which circuits have the highest and lowest pole to podium conversion rates?
-    --10 Which countries produce the best and worst drivers? Scatterplot visual
+    --7 HAM VER BOT dominance: Analyze how many GPs did this famous trio take the podium. -Done 
+    --8 Which drivers have the best pole position to race win conversion rates? -Done
+    --9 Which circuits have the highest and lowest pole to podium conversion rates? -Done
+    --10 Which countries produce the best and worst drivers? Scatterplot visual -Done
 
