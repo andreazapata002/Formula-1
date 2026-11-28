@@ -8,16 +8,17 @@
 --  They were improved to have additional information and techniques beyond a basic select.
 --  They were turned into stored procedures that can be narrowed down by year:
 
-EXEC usp_GetDrivers 2026 -- Exploratory Query 1
+EXEC usp_GetDrivers 2026 -- Exploratory Query 1 -> leave blank for all, pass a year (between 2006 and 2026) or driver code (IE: HAM, VER, FIS, WEB)
 
-EXEC usp_GetTeams 2026 -- Exploratory Query 2
+EXEC usp_GetTeams 2026 -- Exploratory Query 2 -> leave blank for all, pass a year (between 2006 and 2026)
 
-EXEC usp_GetRaces 2007 -- Exploratory Query 3
+EXEC usp_GetRaces 2007 -- Exploratory Query 3 -> leave blank for all, pass a year (between 2006 and 2026)
 
 -- Procedures using the vRegulationEras view
 
 
 -- Procedure using the #CountryMapping temp table
+
 EXEC usp_GetCountryDrivers
 
 --------------------------------------------------------------------------------------------------------------------------
@@ -379,7 +380,8 @@ EXEC usp_GetCountryDrivers
         d.code,
         CONCAT(d.code, ' | ', d.forename, ' ', d.surname)
     ORDER BY DriverPoints DESC
-    END
+
+    GO
 
 --------------------------------------------------------------------------------------------------------------------------
 
@@ -391,7 +393,7 @@ EXEC usp_GetCountryDrivers
 -- #8 Checking how many nationalities are in the dataset and leaving the data a little staged for the temp table creation.
 
     SELECT DISTINCT
-        CONCAT('(', Nationality , ', Country','),') AS Nationality,
+        CONCAT('(', Nationality , ', Country',')') AS Nationality,
         COUNT(Nationality) AS Drivers
     FROM drivers
     GROUP BY Nationality
@@ -407,7 +409,7 @@ CREATE PROCEDURE usp_GetCountryDrivers
 AS
 BEGIN
 
--- #11 Making a temp table to map nationalities to countries. 
+-- #9 Making a temp table to map nationalities to countries. 
 
         DROP TABLE IF EXISTS #CountryMapping;
 
@@ -449,7 +451,7 @@ BEGIN
             ('Thai', 'Thailand'),
             ('Venezuelan', 'Venezuela');
 
--- #12 Which countries have the most point producing drivers in the motorsport? Using chained CTEs to get the top 3 drivers per country.
+-- #10 Which countries have the most point producing drivers in the motorsport? Using chained CTEs to get the top 3 drivers per country.
 
         WITH DriverStats AS( -- Getting driver stats and adding row number based on points
             SELECT
@@ -500,7 +502,8 @@ BEGIN
             cm.Country,
             t3.Top3
         ORDER BY DriverCountBucket ASC, Points DESC, DriverCount DESC, Country ASC;
-    END
+
+END
 
 --------------------------------------------------------------------------------------------------------------------------
 
