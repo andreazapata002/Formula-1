@@ -8,11 +8,18 @@
 --  They were improved to have additional information and techniques beyond a basic select.
 --  They were turned into stored procedures that can be narrowed down by year:
 
-EXEC usp_GetDrivers 2026 -- Exploratory Query 1 -> leave blank for all, pass a year (between 2006 and 2026) or driver code (IE: HAM, VER, FIS, WEB)
+-- #1 Get all drivers and their stats by year, and/or code: 
+EXEC usp_GetDrivers @year = NULL, @drivercode = NULL
 
-EXEC usp_GetTeams 2026 -- Exploratory Query 2 -> leave blank for all, pass a year (between 2006 and 2026)
+-- -> leave NULL for all, pass a year (between 2006 and 2026) and/or pass driver code (IE: HAM, VER, FIS, WEB) 
 
-EXEC usp_GetRaces 2007 -- Exploratory Query 3 -> leave blank for all, pass a year (between 2006 and 2026)
+-- #2 
+EXEC usp_GetTeams @year = NULL
+-- -> leave NULL for all or pass a year (between 2006 and 2026)
+
+-- #3 
+EXEC usp_GetRaces NULL
+-- -> leave NULL for all or pass a year (between 2006 and 2026)
 
 -- Procedures using the vRegulationEras view
 
@@ -129,7 +136,8 @@ EXEC usp_GetCountryDrivers
     GO
 
     CREATE PROCEDURE usp_GetDrivers 
-    @Year INT = NULL
+    @Year INT = NULL,
+    @DriverCode CHAR(3) = NULL
     AS
     BEGIN
         SELECT
@@ -148,7 +156,7 @@ EXEC usp_GetCountryDrivers
             ON d.driverId = r.driverId
         JOIN races rc
             ON r.raceId = rc.raceId
-        WHERE rc.year = @Year -- Added year filter
+        WHERE (@year IS NULL OR rc.year = @Year) AND (@DriverCode IS NULL OR d.code = @DriverCode) -- Added year filter
         GROUP BY
             d.code,
             d.forename,
@@ -175,7 +183,7 @@ EXEC usp_GetCountryDrivers
             FROM results rs
             JOIN races r 
                 ON rs.raceId = r.raceId
-            WHERE position = 1 AND year = @year -- Added year filter
+            WHERE position = 1 AND (@year IS NULL or r.year = @year) -- Added year filter
             GROUP BY constructorId
         )
         SELECT 
@@ -190,7 +198,7 @@ EXEC usp_GetCountryDrivers
             ON cr.raceId = r.raceId
         LEFT JOIN Team_Race_Wins trw 
             ON cr.constructorId = trw.constructorId
-        WHERE r.year = @Year -- Added year filter
+        WHERE (@year IS NULL OR r.year = @Year) -- Added year filter
         GROUP BY 
             c.name,
             c.nationality,
@@ -233,7 +241,7 @@ EXEC usp_GetCountryDrivers
             ON r.raceId = ps.raceId
         JOIN circuits c
             ON r.circuitId = c.circuitId
-        WHERE r.year = @year -- Added year filter
+        WHERE (@year IS NULL OR r.year = @year) -- Added year filter
         GROUP BY
             r.year,
             r.name,
