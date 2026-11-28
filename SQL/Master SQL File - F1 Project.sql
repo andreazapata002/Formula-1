@@ -449,7 +449,15 @@ ORDER BY Country ASC
 -- Which countries have the most point producing drivers in the motorsport? Using chained CTEs to get the top 3 drivers per country.
 WITH DriverStats AS( -- Getting driver stats and adding row number based on points
     SELECT
-            CONCAT('[', d.code,']', ' ', d.forename, ' ', d.surname) AS Driver, -- Getting the driver code and name
+            CONCAT('[', d.code,']', ' ', d.forename, ' ', d.surname,
+                CAST(
+                    SUM(r.points)*100 / NULLIF(SUM(SUM(r.points)) OVER(PARTITION BY d.Nationality), 0)
+                    AS DECIMAL (5,2)
+            )
+            ) AS Driver, 
+            -- This CONCAT line was originally for getting the driver code + name. -> CONCAT('[', d.code,']', ' ', d.forename, ' ', d.surname)
+            -- I wanted to add a % of total points contributed elsewhere in the query. 
+            -- About an hour was spent trying to get it to work, but the simplest way was to add the % inside the driver.
             ROW_NUMBER() OVER (PARTITION by d.nationality ORDER BY SUM(r.points) DESC) AS RankWithinCountry,
             COUNT(CASE WHEN r.position = 1 THEN 1 END) AS Wins, 
             COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) AS Podiums,
@@ -459,8 +467,7 @@ WITH DriverStats AS( -- Getting driver stats and adding row number based on poin
     JOIN drivers d
         ON r.driverId = d.driverId
 GROUP BY 
-    CONCAT('[', d.code,']', ' ', d.forename, ' ', d.surname),
-    d.Nationality
+    d.Nationality, d.code, d.forename, d.surname
 ),
 Top3 AS( -- Narrowing down to the top 3 within the country
     SELECT
@@ -472,9 +479,9 @@ Top3 AS( -- Narrowing down to the top 3 within the country
 )
 SELECT
     cm.country AS Country,
-    ds.Wins,
-    ds.Podiums,
-    ds.Points,
+    SUM(ds.Wins) AS Wins,
+    SUM(ds.Podiums) AS Podiums,
+    SUM(ds.Points) AS Points,
     t3.Top3 AS TopDrivers
 FROM DriverStats ds
 LEFT JOIN #CountryMapping cm
@@ -483,27 +490,8 @@ LEFT JOIN Top3 t3
     ON cm.Nationality = T3_Nationality
 GROUP BY 
     cm.Country,
-    ds.Wins,
-    ds.Podiums,
-    ds.Points,
     t3.Top3
-ORDER BY ds.Points DESC, cm.Country ASC
-
-
-SELECT
-    cm.Country,
-    COUNT(CASE WHEN r.position = 1 THEN 1 END) AS Wins, 
-    COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) AS Podiums,
-    SUM(r.points) AS Points
-FROM results r
-JOIN drivers d
-    ON r.driverId = d.driverId
-LEFT JOIN #CountryMapping cm 
-    ON d.nationality = cm.Nationality
-GROUP BY 
-    cm.Country
-ORDER BY Points DESC
-
+ORDER BY Points DESC, Country ASC
 
 --------------------------------------------------------------------------------------------------------------------------
 
