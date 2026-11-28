@@ -8,11 +8,14 @@
 --  They were improved to have additional information and techniques beyond a basic select.
 --  They were turned into stored procedures that can be narrowed down by year:
 
-EXEC usp_GetDrivers 2026
+EXEC usp_GetDrivers 2026 -- Exploratory Query 1
 
-EXEC usp_GetTeams 2026
+EXEC usp_GetTeams 2026 -- Exploratory Query 2
 
-EXEC usp_GetRaces 2026
+EXEC usp_GetRaces 2026 -- Exploratory Query 3
+
+-- Procedures using the vRegulationEras view
+
 
 --------------------------------------------------------------------------------------------------------------------------
 
@@ -319,6 +322,7 @@ FROM vRegulationEras
 WHERE era_num = @era_num
 
 SELECT TOP 5
+    DENSE_RANK() OVER (ORDER BY SUM(cr.points) DESC) AS ConstructorRank,
     c.name AS Team,
     SUM(cr.points) AS ConstructorPoints,
     SUM(SUM(cr.points)) OVER () AS TotalEraPoints,
@@ -342,7 +346,7 @@ GO
 -- Which drivers were dominant in the driver championships accross the eras?
 
 DECLARE @era_num INT
-SET @era_num = 1
+SET @era_num = 4
 
 SELECT DISTINCT
     era_num,
@@ -351,7 +355,8 @@ FROM vRegulationEras
 WHERE era_num = @era_num
 
 SELECT TOP 5
-    d.code AS DriverCode,
+    DENSE_RANK() OVER (ORDER BY SUM(r.points) DESC) AS DriverRank,
+    CONCAT(d.code, ' | ', d.forename, ' ', d.surname) AS Driver,
     SUM(r.points) AS DriverPoints,
     SUM(SUM(r.points)) OVER () AS TotalEraPoints,
     CONCAT(
@@ -365,8 +370,9 @@ JOIN vRegulationEras ve
     ON r.raceId = ve.raceId
 WHERE era_num = @era_num
 GROUP BY
+    ve.era_num,
     d.code,
-    d.name
+    CONCAT(d.code, ' | ', d.forename, ' ', d.surname)
 ORDER BY DriverPoints DESC
 
 GO
@@ -383,4 +389,5 @@ GO
     --7 HAM VER BOT dominance: Analyze how many GPs did this famous trio take the podium. 
     --8 Which drivers have the best pole position to race win conversion rates?
     --9 Which circuits have the highest and lowest pole to podium conversion rates?
+    --10 Which countries produce the best and worst drivers? Scatterplot visual
 
