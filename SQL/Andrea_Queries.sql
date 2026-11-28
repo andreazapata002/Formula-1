@@ -26,10 +26,7 @@ SELECT
     ra.name AS RaceName,
     COUNT(*) AS TotalRaces,
     SUM(CASE WHEN r.positionOrder <= 3 THEN 1 ELSE 0 END) AS PodiumsFromPole,
-    ROUND(
-        SUM(CASE WHEN r.positionOrder <= 3 THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 
-        2
-    ) AS PodiumRatePercent
+    ROUND(SUM(CASE WHEN r.positionOrder <= 3 THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS PodiumRatePercent
 FROM dbo.Results r
 JOIN dbo.Races ra 
     ON r.raceId = ra.raceId
