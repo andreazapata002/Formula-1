@@ -269,10 +269,12 @@ SELECT
 
 GO
 
--- Now going to take the first exploratory query and tweak it to use the view:
+--------------------------------------------------------------------------------------------------------------------------
+
+-- Which drivers scored the most points accross the regulation changes? 
 
 DECLARE @era_num INT
-SET @era_num = 4
+SET @era_num = 1
 
 SELECT DISTINCT
     era_num,
@@ -302,6 +304,28 @@ GROUP BY
     d.dob,
     d.nationality
 ORDER BY points DESC
+
+-- Which teams were dominant in the constructor championships accross the eras?
+
+
+-- ## NEED TO FIX
+SELECT
+    ve.era_name AS Era,
+    c.name AS Team,
+    SUM(cr.points) AS ConstructorPoints,
+    SUM(cr.points) OVER () AS TotalEraPoints,
+    SUM(cr.points) / SUM(cr.points) OVER() AS PctTotal
+FROM constructors c
+JOIN constructor_results cr
+    ON c.constructorId = cr.constructorId
+JOIN vRegulationEras ve
+    ON cr.raceId = ve.raceId
+GROUP BY
+    ve.era_name,
+    c.name
+
+
+
 
 --------------------------------------------------------------------------------------------------------------------------
 
