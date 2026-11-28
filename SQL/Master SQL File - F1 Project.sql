@@ -309,17 +309,23 @@ GO
 
 -- Which teams were dominant in the constructor championships accross the eras?
 
-
--- ## NEED TO FIX
-DECLARE @era_num INT = NULL
+DECLARE @era_num INT
 SET @era_num = 1
 
-SELECT
-    ve.era_name AS Era,
+SELECT DISTINCT
+    era_num,
+    era_name
+FROM vRegulationEras
+WHERE era_num = @era_num
+
+SELECT TOP 5
     c.name AS Team,
     SUM(cr.points) AS ConstructorPoints,
     SUM(SUM(cr.points)) OVER () AS TotalEraPoints,
-    SUM(cr.points)*100 / SUM(SUM(cr.points)) OVER(PARTITION BY era_num) AS PctTotal
+    CONCAT(
+    CAST(SUM(cr.points)*100 / SUM(SUM(cr.points)) OVER(PARTITION BY era_num)
+    AS DECIMAL (5,2)
+    ), '%') AS PctTotal
 FROM constructors c
 JOIN constructor_results cr
     ON c.constructorId = cr.constructorId
@@ -328,11 +334,10 @@ JOIN vRegulationEras ve
 WHERE era_num = @era_num
 GROUP BY
     ve.era_num,
-    ve.era_name,
     c.name
-ORDER BY PctTotal DESC
+ORDER BY ConstructorPoints DESC
 
-
+GO
 
 
 --------------------------------------------------------------------------------------------------------------------------
