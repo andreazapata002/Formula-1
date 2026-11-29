@@ -653,7 +653,7 @@ JOIN #CountryMapping cm
 WHERE cm.country = c.country --AND (@DriverCode IS NULL OR d.code = @DriverCode)
 GROUP BY
     d.driverId, d.code, d.forename, d.surname, d.nationality, cm.Country
-HAVING COUNT(*) > 1 -- Filtering out one-offs
+HAVING COUNT(*) > 3 -- Filtering out drivers with low home race counts
 ),
 AwayStats AS( -- Repurposing previous CTE to show non-home stats to compare in main select
 SELECT
@@ -678,14 +678,15 @@ JOIN #CountryMapping cm
 WHERE cm.country <> c.country -- Using <> instead of = to get non-home races  --AND (@DriverCode IS NULL OR d.code = @DriverCode)
 GROUP BY
     d.driverId, d.code, d.forename, d.surname, d.nationality, cm.Country
-HAVING COUNT(*) > 1 -- Filtering out one-offs
+HAVING COUNT(*) > 1 -- Filtering out one offs
 )
 SELECT
     h.Driver,
-    CONCAT('Away: ', a.AwayDNFs, ' | Home: ', h.HomeDNFs) AS DNFs,
-    a.AwayPctDNF - h.HomePctDNF AS Away_vs_Home_DNF_Pct,
-    a.AwayPctOutsidePoints - h.HomePctOutsidePoints AS Away_vs_Home__PctOutsidePoints,
-    CONCAT('Away: ', a.AwayAvgPosition, ' | Home: ', h.HomeAvgPosition) AS Away_vs_Home_AvgPosition
+    h.HomeCountry,
+    CONCAT('Home: ', h.HomeDNFs, ' | Away: ', a.AwayDNFs) AS DNFs,
+    h.HomePctDNF - a.AwayPctDNF AS Away_vs_Home_DNF_Pct,
+    h.HomePctOutsidePoints - a.AwayPctOutsidePoints AS Away_vs_Home__PctOutsidePoints,
+    CONCAT('Home: ', h.HomeAvgPosition, ' | Away: ', a.AwayAvgPosition) AS Away_vs_Home_AvgPosition
 FROM HomeStats h
 JOIN AwayStats a
 ON h.driverId = a.driverId
