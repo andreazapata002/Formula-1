@@ -734,17 +734,16 @@ CREATE PROCEDURE usp_GetPoleToWin
 AS
     BEGIN
         SELECT 
-            d.forename,
-            d.surname, 
+            CONCAT('[', d.code,'] ', d.forename, ' ', d.surname) AS Driver,
             COUNT(*) AS TotalPoles,
             SUM(CASE WHEN r.positionOrder = 1 THEN 1 ELSE 0 END) AS WinsFromPole,
-            CAST(ROUND(SUM(CASE WHEN r.positionOrder = 1 THEN 1 ELSE 0 END) * 100.00 / COUNT(*), 2) AS DECIMAL(10,2)) AS WinRatePercent
+            CAST((SUM(CASE WHEN r.positionOrder = 1 THEN 1 ELSE 0 END) * 100.00 / COUNT(*)) AS DECIMAL(10,2)) AS WinRatePercent
         FROM dbo.Results r
         JOIN dbo.Drivers d ON r.driverId = d.driverId
         WHERE r.grid = 1
-        GROUP BY d.forename, d.surname
+        GROUP BY d.code, d.forename, d.surname
         HAVING COUNT(*) >= 5
-        ORDER BY WinRatePercent DESC;
+        ORDER BY WinRatePercent DESC, WinsFromPole DESC;
     END
 GO
 
@@ -785,7 +784,7 @@ AS
 BEGIN
     DROP TABLE IF EXISTS #TrioPodiums;
 
-    WITH PodiumScorers AS (
+    WITH PodiumScorers AS ( -- Repurposing CTE from one of the initial queries
         SELECT
             r.raceId,
             r.positionOrder AS PodiumPosition,
@@ -831,7 +830,6 @@ GO
 --------------------------------------------------------------------------------------------------------------------------
 
 -- #15 Which constructors have the fastest pit stops based on average pit-stop duration?
-
 
 DROP PROCEDURE IF EXISTS usp_GetConstructorPitStopRankings
 GO
