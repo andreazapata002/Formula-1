@@ -576,7 +576,7 @@ BEGIN
 
 END
 
--- #11 Is the home race curse real? Match drivers and their home races to analyze performance.
+-- #11 Is the home race curse real? Match drivers and their home races to analyze performance in non point scoring race (outside top 10)
 
 DROP PROCEDURE IF EXISTS usp_GetHomeCurse
 
@@ -586,26 +586,73 @@ CREATE PROCEDURE usp_GetHomeCurse
 @DriverCode CHAR(3) = NULL
 AS
 BEGIN
+        DROP TABLE IF EXISTS #CountryMapping; -- Reusing previous temp table
+
+        CREATE TABLE #CountryMapping (
+            Nationality VARCHAR (50),
+            Country VARCHAR (50)
+        );
+
+        INSERT INTO #CountryMapping
+            (Nationality, Country) VALUES
+            ('British', 'United Kingdom'),
+            ('German', 'Germany'),
+            ('Brazilian', 'Brazil'),
+            ('French', 'France'),
+            ('Japanese', 'Japan'),
+            ('Italian', 'Italy'),
+            ('Dutch', 'Netherlands'),
+            ('Spanish', 'Spain'),
+            ('Australian', 'Australia'),
+            ('Russian', 'Russia'),
+            ('American', 'United States'),
+            ('Canadian', 'Canada'),
+            ('Finnish', 'Finland'),
+            ('Austrian', 'Austria'),
+            ('Belgian', 'Belgium'),
+            ('Indian', 'India'),
+            ('Mexican', 'Mexico'),
+            ('New Zealander', 'New Zealand'),
+            ('Argentinian' , 'Argentina'),
+            ('Chinese', 'China'),
+            ('Colombian', 'Colombia'),
+            ('Danish', 'Denmark'),
+            ('Indonesian', 'Indonesia'),
+            ('Monegasque', 'Monaco'),
+            ('Polish', 'Poland'),
+            ('Portuguese', 'Portugal'),
+            ('Swedish', 'Sweden'),
+            ('Swiss', 'Switzerland'),
+            ('Thai', 'Thailand'),
+            ('Venezuelan', 'Venezuela');
+
 SELECT
-    CONCAT('[', d.code,']', ' ', d.forename, ' ', d.surname, ' ', d.nationality),
+    CONCAT('[', d.code,']', ' ', d.forename, ' ', d.surname, ', ', d.nationality) AS Driver,
     cm.Country AS HomeCountry,
     COUNT(*) AS HomeRaceCount,
-    COUNT(CASE WHEN r.position = 1 THEN 1 END) AS HomeWins, 
+    COUNT(CASE WHEN r.position = 1 THEN 1 END) AS HomeWins,
     COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) AS HomePodiums,
-    ISNULL(CAST(AVG(r.position*1.00) AS DECIMAL (10,2)), 0) AS HomeAvgPosition,
-    SUM(r.points) AS HomeTotalPoints,
-    ISNULL(CAST(AVG(r.points*1.00) AS DECIMAL (10,2)), 0) AS HomeAvgPoints
+    ISNULL(CAST(AVG(r.position*1.00) AS DECIMAL (10,2)), 0) AS HomeAvgPosition
 FROM drivers d
 JOIN results r
     ON d.driverId = r.driverId
 JOIN races rs
-    ON r.racerId = 
+    ON r.raceId = rs.raceId
+JOIN circuits c 
+    ON rs.circuitId = c.circuitId
+JOIN #CountryMapping cm
+    ON d.nationality = cm.nationality
+WHERE cm.country = c.country
+GROUP BY
+    d.code, d.forename, d.surname, d.nationality, cm.Country
+HAVING SUM(r.points) > 0
+ORDER BY HomeAvgPosition DESC
 
 --------------------------------------------------------------------------------------------------------------------------
 
 -- Query ideas:
     --1 Top bad drivers: Which drivers had the most crashes and spins?
-    --2 Is the home race curse real? Match drivers and their home races to analyze how many wins or points they scored.
+    --2 Is the home race curse real? Match drivers and their home races to analyze how many wins or points they scored. -Done
     --3 Unluckiest drivers: Drivers with the most retirements caused by car issues.
     --4 Top and worst circuits by driver: Analyze which circuits do specific drivers perform better or worse in.
     --5 Races accross the world: Use the geographical data from the circuits table to show a map (if DBcode has that capability).
