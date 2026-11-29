@@ -56,6 +56,12 @@ EXEC usp_GetCountryDrivers
 
 EXEC usp_GetHomeCurse -- -> leave NULL for all or pass driver code (IE: HAM, VER, ALO, TSU)
 
+--------------------------------------------------------------------------------------------------------------------------#
+
+---- #12 Which Formula 1 drivers are most likely to win a race when starting from pole position?
+
+EXEC usp_GetPoleToWin
+
 --------------------------------------------------------------------------------------------------------------------------
 
 -- Exploratory Query #1: 
@@ -695,6 +701,30 @@ BEGIN
     ORDER BY Home_vs_Away_DNF_Pct DESC, Home_vs_Away_AvgPos_Diff DESC
 END
 --------------------------------------------------------------------------------------------------------------------------
+
+-- #12 Which Formula 1 drivers are most likely to win a race when starting from pole position?
+
+DROP PROCEDURE IF EXISTS usp_GetPoleToWin
+GO
+
+CREATE PROCEDURE usp_GetPoleToWin
+AS
+    BEGIN
+        SELECT 
+            d.forename,
+            d.surname, 
+            COUNT(*) AS TotalPoles,
+            SUM(CASE WHEN r.positionOrder = 1 THEN 1 ELSE 0 END) AS WinsFromPole,
+            ROUND(SUM(CASE WHEN r.positionOrder = 1 THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS WinRatePercent
+        FROM dbo.Results r
+        JOIN dbo.Drivers d ON r.driverId = d.driverId
+        WHERE r.grid = 1
+        GROUP BY d.forename, d.surname
+        HAVING COUNT(*) >= 5
+        ORDER BY WinRatePercent DESC;
+    END
+GO
+
 
 -- Query ideas:
     -- Note: These are not necessarily all the ones we should do. We can just pick a few and think of others on the fly.
