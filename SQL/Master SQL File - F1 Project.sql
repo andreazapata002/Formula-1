@@ -16,7 +16,7 @@ EXEC usp_GetDrivers @year = NULL, @drivercode = NULL -- -> leave NULL for all, p
 
 EXEC usp_GetTeams @year = NULL -- -> leave NULL for all or pass a year (between 2006 and 2026)
 
--- #3 Get all race infoemation and podium scorers
+-- #3 Get all race information and podium scorers
 
 EXEC usp_GetRaces NULL -- -> leave NULL for all or pass a year (between 2006 and 2026)
 
@@ -54,7 +54,7 @@ EXEC usp_GetDriverEraDominance 2
 
 EXEC usp_GetCountryDrivers
 
-EXEC usp_GetHomeCurse
+EXEC usp_GetHomeCurse -- -> leave NULL for all or pass driver code (IE: HAM, VER, ALO, TSU)
 
 --------------------------------------------------------------------------------------------------------------------------
 
@@ -628,74 +628,76 @@ BEGIN
                     ('Thai', 'Thailand'),
                     ('Venezuelan', 'Venezuela');
 
-WITH HomeStats AS(
-SELECT
-    d.driverId,
-    CONCAT('[', d.code,']', ' ', d.forename, ' ', d.surname, ', ', d.nationality) AS Driver,
-    cm.Country AS HomeCountry,
-    COUNT(*) AS HomeRaceCount,
-    COUNT(CASE WHEN r.position IS NULL OR r.position < 0 THEN 1 END) AS HomeDNFs,
-    COUNT(CASE WHEN r.position >= 15 THEN 1 END) AS HomeOutsideMidfield,
-    CAST(COUNT(CASE WHEN r.points = 0 THEN 1 END)*100.00/COUNT(*)AS DECIMAL (10,2)) AS HomePctOutsidePoints,
-    CAST(COUNT(CASE WHEN r.position IS NULL OR r.position < 0 THEN 1 END)*100.00/COUNT(*)AS DECIMAL (10,2)) AS HomePctDNF,
-    COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) AS HomePodiums,
-    COUNT(CASE WHEN r.position = 1 THEN 1 END) AS HomeWins,
-    CAST(AVG(r.positionorder*1.00) AS DECIMAL (10,2)) AS HomeAvgPosition
-FROM drivers d
-JOIN results r
-    ON d.driverId = r.driverId
-JOIN races rs
-    ON r.raceId = rs.raceId
-JOIN circuits c 
-    ON rs.circuitId = c.circuitId
-JOIN #CountryMapping cm
-    ON d.nationality = cm.nationality
-WHERE cm.country = c.country --AND (@DriverCode IS NULL OR d.code = @DriverCode)
-GROUP BY
-    d.driverId, d.code, d.forename, d.surname, d.nationality, cm.Country
-HAVING COUNT(*) > 3 -- Filtering out drivers with low home race counts
-),
-AwayStats AS( -- Repurposing previous CTE to show non-home stats to compare in main select
-SELECT
-    d.driverId,
-    COUNT(*) AS AwayRaceCount,
-    COUNT(CASE WHEN r.position IS NULL OR r.position < 0 THEN 1 END) AS AwayDNFs,
-    COUNT(CASE WHEN r.position >= 15 THEN 1 END) AS AwayOutsideMidfield,
-    CAST(COUNT(CASE WHEN r.points = 0 THEN 1 END)*100.00/COUNT(*)AS DECIMAL (10,2)) AS AwayPctOutsidePoints,
-    CAST(COUNT(CASE WHEN r.position IS NULL OR r.position < 0 THEN 1 END)*100.00/COUNT(*)AS DECIMAL (10,2)) AS AwayPctDNF,
-    COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) AS AwayPodiums,
-    COUNT(CASE WHEN r.position = 1 THEN 1 END) AS AwayWins,
-    CAST(AVG(r.positionorder*1.00) AS DECIMAL (10,2)) AS AwayAvgPosition
-FROM drivers d
-JOIN results r
-    ON d.driverId = r.driverId
-JOIN races rs
-    ON r.raceId = rs.raceId
-JOIN circuits c 
-    ON rs.circuitId = c.circuitId
-JOIN #CountryMapping cm
-    ON d.nationality = cm.nationality
-WHERE cm.country <> c.country -- Using <> instead of = to get non-home races  --AND (@DriverCode IS NULL OR d.code = @DriverCode)
-GROUP BY
-    d.driverId, d.code, d.forename, d.surname, d.nationality, cm.Country
-HAVING COUNT(*) > 1 -- Filtering out one offs
-)
-SELECT
-    h.Driver,
-    h.HomeCountry,
-    CONCAT('Home: ', h.HomeDNFs, ' | Away: ', a.AwayDNFs) AS DNFs,
-    h.HomePctDNF - a.AwayPctDNF AS Home_vs_Away_DNF_Pct,
-    h.HomePctOutsidePoints - a.AwayPctOutsidePoints AS Home_vs_Away_PctOutsidePoints,
-    CONCAT('Home: ', h.HomeAvgPosition, ' | Away: ', a.AwayAvgPosition) AS Home_vs_Away_AvgPosition,
-    h.HomeAvgPosition - a.AwayAvgPosition AS Home_vs_Away_AvgPos_Diff
-FROM HomeStats h
-JOIN AwayStats a
-ON h.driverId = a.driverId
-ORDER BY Home_vs_Away_DNF_Pct, Home_vs_Away_AvgPosition
+    WITH HomeStats AS(
+    SELECT
+        d.driverId,
+        CONCAT('[', d.code,']', ' ', d.forename, ' ', d.surname, ', ', d.nationality) AS Driver,
+        cm.Country AS HomeCountry,
+        COUNT(*) AS HomeRaceCount,
+        COUNT(CASE WHEN r.position IS NULL OR r.position < 0 THEN 1 END) AS HomeDNFs,
+        COUNT(CASE WHEN r.position >= 15 THEN 1 END) AS HomeOutsideMidfield,
+        CAST(COUNT(CASE WHEN r.points = 0 THEN 1 END)*100.00/COUNT(*)AS DECIMAL (10,2)) AS HomePctOutsidePoints,
+        CAST(COUNT(CASE WHEN r.position IS NULL OR r.position < 0 THEN 1 END)*100.00/COUNT(*)AS DECIMAL (10,2)) AS HomePctDNF,
+        COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) AS HomePodiums,
+        COUNT(CASE WHEN r.position = 1 THEN 1 END) AS HomeWins,
+        CAST(AVG(r.positionorder*1.00) AS DECIMAL (10,2)) AS HomeAvgPosition
+    FROM drivers d
+    JOIN results r
+        ON d.driverId = r.driverId
+    JOIN races rs
+        ON r.raceId = rs.raceId
+    JOIN circuits c 
+        ON rs.circuitId = c.circuitId
+    JOIN #CountryMapping cm
+        ON d.nationality = cm.nationality
+    WHERE cm.country = c.country AND (@DriverCode IS NULL OR d.code = @DriverCode)
+    GROUP BY
+        d.driverId, d.code, d.forename, d.surname, d.nationality, cm.Country
+    HAVING COUNT(*) > 3 -- Filtering out drivers with low home race counts
+    ),
+    AwayStats AS( -- Repurposing previous CTE to show non-home stats to compare in main select
+    SELECT
+        d.driverId,
+        COUNT(*) AS AwayRaceCount,
+        COUNT(CASE WHEN r.position IS NULL OR r.position < 0 THEN 1 END) AS AwayDNFs,
+        COUNT(CASE WHEN r.position >= 15 THEN 1 END) AS AwayOutsideMidfield,
+        CAST(COUNT(CASE WHEN r.points = 0 THEN 1 END)*100.00/COUNT(*)AS DECIMAL (10,2)) AS AwayPctOutsidePoints,
+        CAST(COUNT(CASE WHEN r.position IS NULL OR r.position < 0 THEN 1 END)*100.00/COUNT(*)AS DECIMAL (10,2)) AS AwayPctDNF,
+        COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) AS AwayPodiums,
+        COUNT(CASE WHEN r.position = 1 THEN 1 END) AS AwayWins,
+        CAST(AVG(r.positionorder*1.00) AS DECIMAL (10,2)) AS AwayAvgPosition
+    FROM drivers d
+    JOIN results r
+        ON d.driverId = r.driverId
+    JOIN races rs
+        ON r.raceId = rs.raceId
+    JOIN circuits c 
+        ON rs.circuitId = c.circuitId
+    JOIN #CountryMapping cm
+        ON d.nationality = cm.nationality
+    WHERE cm.country <> c.country AND (@DriverCode IS NULL OR d.code = @DriverCode) -- Using <> instead of = to get non-home races
+    GROUP BY
+        d.driverId, d.code, d.forename, d.surname, d.nationality, cm.Country
+    HAVING COUNT(*) > 1 -- Filtering out one offs
+    )
+    SELECT
+        h.Driver,
+        h.HomeCountry,
+        CONCAT('Home: ', h.HomeDNFs, ' | Away: ', a.AwayDNFs) AS DNFs,
+        h.HomePctDNF - a.AwayPctDNF AS Home_vs_Away_DNF_Pct,
+        CONCAT('Home: ', HomePctOutsidePoints, ' | Away: ', a.AwayPctOutsidePoints) AS PctOutsidePoints,
+        h.HomePctOutsidePoints - a.AwayPctOutsidePoints AS Home_vs_Away_PctOutsidePoints,
+        CONCAT('Home: ', h.HomeAvgPosition, ' | Away: ', a.AwayAvgPosition) AS Home_vs_Away_AvgPosition,
+        h.HomeAvgPosition - a.AwayAvgPosition AS Home_vs_Away_AvgPos_Diff
+    FROM HomeStats h
+    JOIN AwayStats a
+    ON h.driverId = a.driverId
+    ORDER BY Home_vs_Away_DNF_Pct DESC, Home_vs_Away_AvgPos_Diff DESC
 END
 --------------------------------------------------------------------------------------------------------------------------
-EXEC usp_GetHomeCurse
+
 -- Query ideas:
+    -- Note: These are not necessarily all the ones we should do. We can just pick a few and think of others on the fly.
     --1 Top bad drivers: Which drivers had the most crashes and spins?
     --2 Is the home race curse real? Match drivers and their home races to analyze how many wins or points they scored. Done
     --3 Unluckiest drivers: Drivers with the most retirements caused by car issues.
