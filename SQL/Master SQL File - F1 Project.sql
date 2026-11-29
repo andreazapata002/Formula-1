@@ -56,7 +56,9 @@ EXEC usp_GetCountryDrivers
 
 EXEC usp_GetHomeCurse -- -> leave NULL for all or pass driver code (IE: HAM, VER, ALO, TSU)
 
---------------------------------------------------------------------------------------------------------------------------#
+--------------------------------------------------------------------------------------------------------------------------
+
+-- #### Procedures for Pole-to-Win and Pole-to-Podium conversion rates ####
 
 -- #12 Which Formula 1 drivers are most likely to win a race when starting from pole position?
 
@@ -68,6 +70,7 @@ EXEC usp_GetPoleToWin
 EXEC usp_GetPoleToPodium
 
 --------------------------------------------------------------------------------------------------------------------------
+
 
 -- Exploratory Query #1: 
 -- Getting all the drivers and their cumulative wins / points.
