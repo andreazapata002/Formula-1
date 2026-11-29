@@ -8,16 +8,50 @@
 --  They were improved to have additional information and techniques beyond a basic select.
 --  They were turned into stored procedures that can be narrowed down by year:
 
-EXEC usp_GetDrivers 2026 -- Exploratory Query 1
+-- #1 Get all drivers and their stats by year, and/or code.
 
-EXEC usp_GetTeams 2026 -- Exploratory Query 2
+EXEC usp_GetDrivers @year = NULL, @drivercode = NULL -- -> leave NULL for all, pass a year (between 2006 and 2026) and/or pass driver code (IE: HAM, VER, FIS, WEB) 
 
-EXEC usp_GetRaces 2007 -- Exploratory Query 3
+-- #2 Get all teams with their cumulative points and wins.
 
--- Procedures using the vRegulationEras view
+EXEC usp_GetTeams @year = NULL -- -> leave NULL for all or pass a year (between 2006 and 2026)
 
+-- #3 Get all race infoemation and podium scorers
 
--- Procedure using the #CountryMapping temp table
+EXEC usp_GetRaces NULL -- -> leave NULL for all or pass a year (between 2006 and 2026)
+
+--------------------------------------------------------------------------------------------------------------------------
+
+-- #### Procedures using the vRegulationEras view ####
+
+-- They should be run with from eras 1 through 4.
+-- The reason it was designed like that is that the amount of points awarded per win is not the same through eras. 
+-- Although the difference may not be huge, leaving eras by themselves is a good way to compare apples to apples.
+
+-- #4 Era view creation -> It can be found in its own category below.
+
+-- #5 Which drivers dominated accross the regulation changes? 
+
+EXEC usp_GetDriverEraPoints 4
+
+-- #6 By percentage of points, which teams were dominant in the constructor championships accross the eras?
+
+EXEC usp_GetConstructorEraDominance 3
+
+-- #7 Which drivers were dominant in the driver championships accross the eras?
+
+EXEC usp_GetDriverEraDominance 2
+
+--------------------------------------------------------------------------------------------------------------------------
+
+-- #### Procedure using the #CountryMapping temp table ####
+
+-- #8 Was just a query checking how many nationalities are in the dataset to map them in a temp table -> It can be found in its own category below.
+
+-- #9 is a query creating a temp table mapping the nationalities from #8 to their countries, to enable grouping by countries. -> It can be found in its own category below.
+
+-- #10 Which countries have the most point producing drivers in the motorsport, and how do their top performers contribute to the overall score of for the country? 
+
 EXEC usp_GetCountryDrivers
 
 --------------------------------------------------------------------------------------------------------------------------
@@ -121,18 +155,19 @@ EXEC usp_GetCountryDrivers
 
 --------------------------------------------------------------------------------------------------------------------------
 
--- Exploratory Query #1 Transformation: 
+-- #1 Exploratory Query #1 Transformation: 
 
     DROP PROCEDURE IF EXISTS usp_GetDrivers
 
     GO
 
     CREATE PROCEDURE usp_GetDrivers 
-    @Year INT = NULL
+    @Year INT = NULL,
+    @DriverCode CHAR(3) = NULL
     AS
     BEGIN
         SELECT
-            d.forename AS FirstName, 
+        d.forename AS FirstName, 
         d.surname AS LastName,
         d.code AS DriverCode,
         DATEDIFF(year, d.dob, GETDATE()) AS CurrentAge,
@@ -147,7 +182,7 @@ EXEC usp_GetCountryDrivers
             ON d.driverId = r.driverId
         JOIN races rc
             ON r.raceId = rc.raceId
-        WHERE rc.year = @Year -- Added year filter
+        WHERE (@year IS NULL OR rc.year = @Year) AND (@DriverCode IS NULL OR d.code = @DriverCode) -- Added year filter
         GROUP BY
             d.code,
             d.forename,
@@ -157,7 +192,7 @@ EXEC usp_GetCountryDrivers
         ORDER BY points DESC
     END
 
--- Exploratory Query #2 Transformation:
+-- #2 Exploratory Query #2 Transformation:
 
     DROP PROCEDURE IF EXISTS usp_GetTeams
 
@@ -174,7 +209,7 @@ EXEC usp_GetCountryDrivers
             FROM results rs
             JOIN races r 
                 ON rs.raceId = r.raceId
-            WHERE position = 1 AND year = @year -- Added year filter
+            WHERE position = 1 AND (@year IS NULL or r.year = @year) -- Added year filter
             GROUP BY constructorId
         )
         SELECT 
@@ -189,7 +224,7 @@ EXEC usp_GetCountryDrivers
             ON cr.raceId = r.raceId
         LEFT JOIN Team_Race_Wins trw 
             ON cr.constructorId = trw.constructorId
-        WHERE r.year = @Year -- Added year filter
+        WHERE (@year IS NULL OR r.year = @Year) -- Added year filter
         GROUP BY 
             c.name,
             c.nationality,
@@ -197,7 +232,7 @@ EXEC usp_GetCountryDrivers
         ORDER BY points DESC
     END
 
--- Exploratory Query #3 Transformation: 
+-- #3 Exploratory Query #3 Transformation: 
 
     DROP PROCEDURE IF EXISTS usp_GetRaces
 
@@ -232,7 +267,7 @@ EXEC usp_GetCountryDrivers
             ON r.raceId = ps.raceId
         JOIN circuits c
             ON r.circuitId = c.circuitId
-        WHERE r.year = @year -- Added year filter
+        WHERE (@year IS NULL OR r.year = @year) -- Added year filter
         GROUP BY
             r.year,
             r.name,
@@ -249,7 +284,7 @@ EXEC usp_GetCountryDrivers
 -- The query below is creating a view to plug into additional queries. The race table is sort of "the heart" of this database.
 -- By assigning eras to the raceIds through different time ranges, we can join the view and add it to the WHERE clause to see specific eras.
 
--- Creating view to separate by era:
+-- #4 Creating view to separate by era:
 
     DROP VIEW IF EXISTS vRegulationEras
 
@@ -279,236 +314,354 @@ EXEC usp_GetCountryDrivers
 
 --------------------------------------------------------------------------------------------------------------------------
 
--- Which drivers scored the most points accross the regulation changes? 
+-- #5 Which drivers dominated accross the regulation changes? 
 
-    DECLARE @era_num INT
-    SET @era_num = 1
+DROP PROCEDURE IF EXISTS usp_GetDriverEraPoints
 
+GO
+
+CREATE PROCEDURE usp_GetDriverEraPoints
+@era_num INT = NULL
+AS
+BEGIN
     SELECT DISTINCT
         era_num,
         era_name
     FROM vRegulationEras
     WHERE era_num = @era_num
 
-    SELECT
-        d.forename AS FirstName, 
-        d.surname AS LastName,
-        d.code AS DriverCode,
-        COUNT(CASE WHEN r.position = 1 THEN 1 END) AS Wins, 
-        COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) AS Podiums,
-        ISNULL(CAST(AVG(r.position*1.00) AS DECIMAL (10,2)), 0) AS AvgPosition,
-        SUM(r.points) AS Points,
-        ISNULL(CAST(AVG(r.points*1.00) AS DECIMAL (10,2)), 0) AS AvgPoints
-    FROM drivers d
-    JOIN results r
-        ON d.driverId = r.driverId
-    JOIN vRegulationEras re -- Joining the era view
-        ON r.raceId = re.raceId
-    WHERE re.era_num = @era_num -- Filtering based on the number passed to the variable
-    GROUP BY
-        d.code,
-        d.forename,
-        d.surname,
-        d.dob,
-        d.nationality
-    ORDER BY points DESC
+    IF @era_num  >= 1 AND @era_num <= 4
+        BEGIN
+            SELECT
+                    d.forename AS FirstName, 
+                    d.surname AS LastName,
+                    d.code AS DriverCode,
+                    COUNT(CASE WHEN r.position = 1 THEN 1 END) AS Wins, 
+                    COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) AS Podiums,
+                    ISNULL(CAST(AVG(r.position*1.00) AS DECIMAL (10,2)), 0) AS AvgPosition,
+                    SUM(r.points) AS Points,
+                    ISNULL(CAST(AVG(r.points*1.00) AS DECIMAL (10,2)), 0) AS AvgPoints
+                FROM drivers d
+                JOIN results r
+                    ON d.driverId = r.driverId
+                JOIN vRegulationEras re -- Joining the era view
+                    ON r.raceId = re.raceId
+                WHERE re.era_num = @era_num -- Filtering based on the number passed to the variable
+                GROUP BY
+                    d.code,
+                    d.forename,
+                    d.surname,
+                    d.dob,
+                    d.nationality
+            ORDER BY points DESC
+        END
+        ELSE
+        BEGIN
+            SELECT 'Select 1 through 4' AS Message;
+        END
+END
 
-    GO
+GO
 
--- Which teams were dominant in the constructor championships accross the eras?
+-- #6 Which teams were dominant in the constructor championships accross the eras?
 
-    DECLARE @era_num INT
-    SET @era_num = 1
+DROP PROCEDURE IF EXISTS usp_GetConstructorEraDominance
 
-    SELECT DISTINCT
-        era_num,
-        era_name
-    FROM vRegulationEras
-    WHERE era_num = @era_num
+GO
 
-    SELECT TOP 5
-        DENSE_RANK() OVER (ORDER BY SUM(cr.points) DESC) AS ConstructorRank,
-        c.name AS Team,
-        SUM(cr.points) AS ConstructorPoints,
-        SUM(SUM(cr.points)) OVER () AS TotalEraPoints,
-        CONCAT(
-        CAST(SUM(cr.points)*100 / SUM(SUM(cr.points)) OVER(PARTITION BY era_num)
-        AS DECIMAL (5,2)
-        ), '%') AS PctTotal
-    FROM constructors c
-    JOIN constructor_results cr
-        ON c.constructorId = cr.constructorId
-    JOIN vRegulationEras ve
-        ON cr.raceId = ve.raceId
-    WHERE era_num = @era_num
-    GROUP BY
-        ve.era_num,
-        c.name
-    ORDER BY ConstructorPoints DESC
+CREATE PROCEDURE usp_GetConstructorEraDominance
+@era_num INT = NULL
+AS
+BEGIN
+        SELECT DISTINCT
+            era_num,
+            era_name
+        FROM vRegulationEras
+        WHERE era_num = @era_num
 
-    GO
+    IF @era_num  >= 1 AND @era_num <= 4
+        BEGIN
+            SELECT TOP 5
+                DENSE_RANK() OVER (ORDER BY SUM(cr.points) DESC) AS ConstructorRank,
+                c.name AS Team,
+                SUM(cr.points) AS ConstructorPoints,
+                SUM(SUM(cr.points)) OVER () AS TotalEraPoints,
+                CONCAT(
+                CAST(SUM(cr.points)*100 / SUM(SUM(cr.points)) OVER(PARTITION BY era_num)
+                AS DECIMAL (5,2)
+                ), '%') AS PctTotal
+            FROM constructors c
+            JOIN constructor_results cr
+                ON c.constructorId = cr.constructorId
+            JOIN vRegulationEras ve
+                ON cr.raceId = ve.raceId
+            WHERE era_num = @era_num
+            GROUP BY
+                ve.era_num,
+                c.name
+            ORDER BY ConstructorPoints DESC
+        END
+        ELSE
+        BEGIN
+            SELECT 'Select 1 through 4' AS Message;
+        END
+END
 
--- Which drivers were dominant in the driver championships accross the eras?
+GO
 
-    DECLARE @era_num INT
-    SET @era_num = 4
+-- #7 Which drivers were dominant in the driver championships accross the eras?
 
-    SELECT DISTINCT
-        era_num,
-        era_name
-    FROM vRegulationEras
-    WHERE era_num = @era_num
+DROP PROCEDURE IF EXISTS usp_GetDriverEraDominance
 
-    SELECT TOP 5
-        DENSE_RANK() OVER (ORDER BY SUM(r.points) DESC) AS DriverRank,
-        CONCAT(d.code, ' | ', d.forename, ' ', d.surname) AS Driver,
-        SUM(r.points) AS DriverPoints,
-        SUM(SUM(r.points)) OVER () AS TotalEraPoints,
-        CONCAT(
-        CAST(SUM(r.points)*100 / SUM(SUM(r.points)) OVER(PARTITION BY era_num)
-        AS DECIMAL (5,2)
-        ), '%') AS PctTotal
-    FROM drivers d
-    JOIN results r
-        ON d.driverId = r.driverId
-    JOIN vRegulationEras ve
-        ON r.raceId = ve.raceId
-    WHERE era_num = @era_num
-    GROUP BY
-        ve.era_num,
-        d.code,
-        CONCAT(d.code, ' | ', d.forename, ' ', d.surname)
-    ORDER BY DriverPoints DESC
-    END
+GO
+
+CREATE PROCEDURE usp_GetDriverEraDominance
+@era_num INT = NULL
+AS
+BEGIN
+        SELECT DISTINCT
+            era_num,
+            era_name
+        FROM vRegulationEras
+        WHERE era_num = @era_num
+
+    IF @era_num  >= 1 AND @era_num <= 4
+        BEGIN
+            SELECT TOP 5
+                DENSE_RANK() OVER (ORDER BY SUM(r.points) DESC) AS DriverRank,
+                CONCAT(d.code, ' | ', d.forename, ' ', d.surname) AS Driver,
+                SUM(r.points) AS DriverPoints,
+                SUM(SUM(r.points)) OVER () AS TotalEraPoints,
+                CONCAT(
+                CAST(SUM(r.points)*100 / SUM(SUM(r.points)) OVER(PARTITION BY era_num)
+                AS DECIMAL (5,2)
+                ), '%') AS PctTotal
+            FROM drivers d
+            JOIN results r
+                ON d.driverId = r.driverId
+            JOIN vRegulationEras ve
+                ON r.raceId = ve.raceId
+            WHERE era_num = @era_num
+            GROUP BY
+                ve.era_num,
+                d.code,
+                CONCAT(d.code, ' | ', d.forename, ' ', d.surname)
+            ORDER BY DriverPoints DESC
+        END
+        ELSE
+        BEGIN
+            SELECT 'Select 1 through 4' AS Message;
+        END
+END
 
 --------------------------------------------------------------------------------------------------------------------------
 
--- The goal of the queries below is to explore the point spread across countries / nationalities.
--- This will let us see which countries produce the top performers.
+-- The goal of the queries below is to explore the point and driver spread across countries / nationalities.
 
 --------------------------------------------------------------------------------------------------------------------------
 
--- Checking how many nationalities are in the dataset and leaving the data a little staged for the temp table creation.
+-- #8 Checking how many nationalities are in the dataset and leaving the data a little staged for the temp table creation.
 
     SELECT DISTINCT
-        CONCAT('(', Nationality , ', Country','),') AS Nationality,
+        CONCAT('(', Nationality , ', Country',')') AS Nationality,
         COUNT(Nationality) AS Drivers
     FROM drivers
     GROUP BY Nationality
     ORDER BY Drivers DESC
 
--- Making a temp table to map nationalities to countries. Then chaining CTEs to get the country's stats and their top drivers.
-
 DROP PROCEDURE IF EXISTS usp_GetCountryDrivers
 
 GO
 
+-- #9 and #10 are wrapped by the same usp_GetCountryDriver procedure below to execute the temp table creation and chained CTEs all at once, from the top
+
 CREATE PROCEDURE usp_GetCountryDrivers
 AS
 BEGIN
-    DROP TABLE IF EXISTS #CountryMapping;
 
-    CREATE TABLE #CountryMapping (
-        Nationality VARCHAR (50),
-        Country VARCHAR (50)
-    );
+-- #9 Making a temp table to map nationalities to countries. 
 
-    INSERT INTO #CountryMapping
-        (Nationality, Country) VALUES -- Simply copied the nationality output from the previous query and added the rest of the query
-        ('British', 'United Kingdom'),
-        ('German', 'Germany'),
-        ('Brazilian', 'Brazil'),
-        ('French', 'France'),
-        ('Japanese', 'Japan'),
-        ('Italian', 'Italy'),
-        ('Dutch', 'Netherlands'),
-        ('Spanish', 'Spain'),
-        ('Australian', 'Australia'),
-        ('Russian', 'Russia'),
-        ('American', 'United States'),
-        ('Canadian', 'Canada'),
-        ('Finnish', 'Finland'),
-        ('Austrian', 'Austria'),
-        ('Belgian', 'Belgium'),
-        ('Indian', 'India'),
-        ('Mexican', 'Mexico'),
-        ('New Zealander', 'New Zealand'),
-        ('Argentinian' , 'Argetina'),
-        ('Chinese', 'China'),
-        ('Colombian', 'Colombia'),
-        ('Danish', 'Denmark'),
-        ('Indonesian', 'Indonesia'),
-        ('Monegasque', 'Monaco'),
-        ('Polish', 'Poland'),
-        ('Portuguese', 'Portugal'),
-        ('Swedish', 'Sweden'),
-        ('Swiss', 'Switzerland'),
-        ('Thai', 'Thailand'),
-        ('Venezuelan', 'Venezuela');
+        DROP TABLE IF EXISTS #CountryMapping;
 
-    -- Which countries have the most point producing drivers in the motorsport? Using chained CTEs to get the top 3 drivers per country.
-    WITH DriverStats AS( -- Getting driver stats and adding row number based on points
+        CREATE TABLE #CountryMapping (
+            Nationality VARCHAR (50),
+            Country VARCHAR (50)
+        );
+
+        INSERT INTO #CountryMapping
+            (Nationality, Country) VALUES -- Simply copied the nationality output from the previous query and added the rest of the query
+            ('British', 'United Kingdom'),
+            ('German', 'Germany'),
+            ('Brazilian', 'Brazil'),
+            ('French', 'France'),
+            ('Japanese', 'Japan'),
+            ('Italian', 'Italy'),
+            ('Dutch', 'Netherlands'),
+            ('Spanish', 'Spain'),
+            ('Australian', 'Australia'),
+            ('Russian', 'Russia'),
+            ('American', 'United States'),
+            ('Canadian', 'Canada'),
+            ('Finnish', 'Finland'),
+            ('Austrian', 'Austria'),
+            ('Belgian', 'Belgium'),
+            ('Indian', 'India'),
+            ('Mexican', 'Mexico'),
+            ('New Zealander', 'New Zealand'),
+            ('Argentinian' , 'Argentina'),
+            ('Chinese', 'China'),
+            ('Colombian', 'Colombia'),
+            ('Danish', 'Denmark'),
+            ('Indonesian', 'Indonesia'),
+            ('Monegasque', 'Monaco'),
+            ('Polish', 'Poland'),
+            ('Portuguese', 'Portugal'),
+            ('Swedish', 'Sweden'),
+            ('Swiss', 'Switzerland'),
+            ('Thai', 'Thailand'),
+            ('Venezuelan', 'Venezuela');
+
+-- #10 Which countries have the most point producing drivers in the motorsport, and how do their top performers contribute to the overall score of for the country? 
+
+    --Using chained CTEs to get the top 3 drivers per country.
+        WITH DriverStats AS( -- Getting driver stats and adding row number based on points
+            SELECT
+                    d.driverId,
+                    CONCAT('[', d.code,']', ' ', d.forename, ' ', d.surname, ' (',
+                        ISNULL(CAST(
+                            SUM(r.points)*100 / NULLIF(SUM(SUM(r.points)) OVER(PARTITION BY d.Nationality), 0)
+                            AS DECIMAL (5,2)
+                        ), 0), '%)'
+                    ) AS Driver, 
+                        -- This CONCAT line was originally for getting the driver code + name. -> CONCAT('[', d.code,']', ' ', d.forename, ' ', d.surname)
+                        -- I wanted to add a % of total points contributed elsewhere in the query. 
+                        -- About an hour was spent trying to get it to work, but the simplest way was to add the % inside the driver.
+                        -- ISNULL was need to prevent drivers with NULL points showing as "%", while NULLIF had to be used to prevent divide by 0 errors.
+                    ROW_NUMBER() OVER (PARTITION by d.nationality ORDER BY SUM(r.points) DESC) AS RankWithinCountry,
+                    COUNT(CASE WHEN r.position = 1 THEN 1 END) AS Wins, 
+                    COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) AS Podiums,
+                    SUM(r.points) AS Points,
+                    d.nationality AS DriverNationality
+            FROM results r
+            JOIN drivers d
+                ON r.driverId = d.driverId
+        GROUP BY 
+            d.Nationality, d.code, d.forename, d.surname, d.driverId
+        ),
+        Top3 AS( -- Narrowing down to the top 3 within the country
+            SELECT
+                STRING_AGG(Driver, ', ') WITHIN GROUP (ORDER BY RankWithinCountry) AS Top3, 
+                DriverNationality AS T3_Nationality
+            FROM DriverStats
+            WHERE RankWithinCountry <= 3
+            GROUP BY DriverNationality
+        )
         SELECT
-                d.driverId,
-                CONCAT('[', d.code,']', ' ', d.forename, ' ', d.surname, ' (',
-                    ISNULL(CAST(
-                        SUM(r.points)*100 / NULLIF(SUM(SUM(r.points)) OVER(PARTITION BY d.Nationality), 0)
-                        AS DECIMAL (5,2)
-                    ), 0), '%)'
-                ) AS Driver, 
-                    -- This CONCAT line was originally for getting the driver code + name. -> CONCAT('[', d.code,']', ' ', d.forename, ' ', d.surname)
-                    -- I wanted to add a % of total points contributed elsewhere in the query. 
-                    -- About an hour was spent trying to get it to work, but the simplest way was to add the % inside the driver.
-                    -- ISNULL was need to prevent drivers with NULL points showing as "%", while NULLIF had to be used to prevent divide by 0 errors.
-                ROW_NUMBER() OVER (PARTITION by d.nationality ORDER BY SUM(r.points) DESC) AS RankWithinCountry,
-                COUNT(CASE WHEN r.position = 1 THEN 1 END) AS Wins, 
-                COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) AS Podiums,
-                SUM(r.points) AS Points,
-                d.nationality AS DriverNationality
-        FROM results r
-        JOIN drivers d
-            ON r.driverId = d.driverId
-    GROUP BY 
-        d.Nationality, d.code, d.forename, d.surname, d.driverId
-    ),
-    Top3 AS( -- Narrowing down to the top 3 within the country
-        SELECT
-            STRING_AGG(Driver, ', ') WITHIN GROUP (ORDER BY RankWithinCountry) AS Top3, 
-            DriverNationality AS T3_Nationality
-        FROM DriverStats
-        WHERE RankWithinCountry <= 3
-        GROUP BY DriverNationality
-    )
-    SELECT
-        cm.country AS Country,
-        SUM(ds.Wins) AS Wins,
-        SUM(ds.Podiums) AS Podiums,
-        SUM(ds.Points) AS Points,
-        NTILE(3) OVER (ORDER BY COUNT(ds.driverId) DESC) AS DriverCountBucket,
-        COUNT(ds.driverID) AS DriverCount, -- Moved the count out of the first CTE due to each race being counted. This counts just individual IDs.
-        t3.Top3 AS TopDrivers
-    FROM DriverStats ds
-    LEFT JOIN #CountryMapping cm
-        ON ds.DriverNationality = cm.Nationality
-    LEFT JOIN Top3 t3
-        ON cm.Nationality = T3_Nationality
-    GROUP BY 
-        cm.Country,
-        t3.Top3
-    ORDER BY DriverCountBucket ASC, Points DESC, DriverCount DESC, Country ASC;
+            cm.country AS Country,
+            SUM(ds.Wins) AS Wins,
+            SUM(ds.Podiums) AS Podiums,
+            SUM(ds.Points) AS Points,
+            NTILE(3) OVER (ORDER BY COUNT(ds.driverId) DESC) AS DriverCountBucket,
+            COUNT(ds.driverID) AS DriverCount, -- Moved the count out of the first CTE due to each race being counted. This counts just individual IDs.
+            t3.Top3 AS TopDrivers
+        FROM DriverStats ds
+        LEFT JOIN #CountryMapping cm
+            ON ds.DriverNationality = cm.Nationality
+        LEFT JOIN Top3 t3
+            ON cm.Nationality = T3_Nationality
+        GROUP BY 
+            cm.Country,
+            t3.Top3
+        ORDER BY DriverCountBucket ASC, Points DESC, DriverCount DESC, Country ASC;
+
 END
+
+-- #11 Is the home race curse real? Match drivers and their home races to analyze performance in non point scoring race (outside top 10)
+
+DROP PROCEDURE IF EXISTS usp_GetHomeCurse
+
+GO
+
+CREATE PROCEDURE usp_GetHomeCurse
+@DriverCode CHAR(3) = NULL
+AS
+BEGIN
+        DROP TABLE IF EXISTS #CountryMapping; -- Reusing previous temp table
+
+        CREATE TABLE #CountryMapping (
+            Nationality VARCHAR (50),
+            Country VARCHAR (50)
+        );
+
+        INSERT INTO #CountryMapping
+            (Nationality, Country) VALUES
+            ('British', 'United Kingdom'),
+            ('German', 'Germany'),
+            ('Brazilian', 'Brazil'),
+            ('French', 'France'),
+            ('Japanese', 'Japan'),
+            ('Italian', 'Italy'),
+            ('Dutch', 'Netherlands'),
+            ('Spanish', 'Spain'),
+            ('Australian', 'Australia'),
+            ('Russian', 'Russia'),
+            ('American', 'United States'),
+            ('Canadian', 'Canada'),
+            ('Finnish', 'Finland'),
+            ('Austrian', 'Austria'),
+            ('Belgian', 'Belgium'),
+            ('Indian', 'India'),
+            ('Mexican', 'Mexico'),
+            ('New Zealander', 'New Zealand'),
+            ('Argentinian' , 'Argentina'),
+            ('Chinese', 'China'),
+            ('Colombian', 'Colombia'),
+            ('Danish', 'Denmark'),
+            ('Indonesian', 'Indonesia'),
+            ('Monegasque', 'Monaco'),
+            ('Polish', 'Poland'),
+            ('Portuguese', 'Portugal'),
+            ('Swedish', 'Sweden'),
+            ('Swiss', 'Switzerland'),
+            ('Thai', 'Thailand'),
+            ('Venezuelan', 'Venezuela');
+
+SELECT
+    CONCAT('[', d.code,']', ' ', d.forename, ' ', d.surname, ', ', d.nationality) AS Driver,
+    cm.Country AS HomeCountry,
+    COUNT(*) AS HomeRaceCount,
+    COUNT(CASE WHEN r.position IS NULL OR r.position < 0 THEN 1 END) AS HomeDNFs,
+    COUNT(CASE WHEN r.position >= 15 THEN 1 END) AS OutsideMidfield,
+    CAST(COUNT(CASE WHEN r.points = 0 THEN 1 END)*100.00/COUNT(*)AS DECIMAL (10,2)) AS PctOutsidePoints,
+    CAST(COUNT(CASE WHEN r.position IS NULL OR r.position < 0 THEN 1 END)*100.00/COUNT(*)AS DECIMAL (10,2)) AS PctDNF,
+    COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) AS HomePodiums,
+    COUNT(CASE WHEN r.position = 1 THEN 1 END) AS HomeWins,
+    ISNULL(CAST(AVG(r.position*1.00) AS DECIMAL (10,2)), 0) AS HomeAvgPosition
+FROM drivers d
+JOIN results r
+    ON d.driverId = r.driverId
+JOIN races rs
+    ON r.raceId = rs.raceId
+JOIN circuits c 
+    ON rs.circuitId = c.circuitId
+JOIN #CountryMapping cm
+    ON d.nationality = cm.nationality
+WHERE cm.country = c.country --AND (@DriverCode IS NULL OR d.code = @DriverCode)
+GROUP BY
+    d.code, d.forename, d.surname, d.nationality, cm.Country
+HAVING COUNT(*) > 1 -- Filtering out one-offs
+ORDER BY HomeAvgPosition DESC
 
 --------------------------------------------------------------------------------------------------------------------------
 
 -- Query ideas:
     --1 Top bad drivers: Which drivers had the most crashes and spins?
-    --2 Is the home race curse real? Match drivers and their home races to analyze how many wins or points they scored.
+    --2 Is the home race curse real? Match drivers and their home races to analyze how many wins or points they scored. Done
     --3 Unluckiest drivers: Drivers with the most retirements caused by car issues.
     --4 Top and worst circuits by driver: Analyze which circuits do specific drivers perform better or worse in.
     --5 Races accross the world: Use the geographical data from the circuits table to show a map (if DBcode has that capability).
     --6 Pit stops
-    --7 HAM VER BOT dominance: Analyze how many GPs did this famous trio take the podium. 
-    --8 Which drivers have the best pole position to race win conversion rates?
-    --9 Which circuits have the highest and lowest pole to podium conversion rates?
-    --10 Which countries produce the best and worst drivers? Scatterplot visual
-
+    --7 HAM VER BOT dominance: Analyze how many GPs did this famous trio take the podium. Done 
+    --8 Which drivers have the best pole position to race win conversion rates? Done
+    --9 Which circuits have the highest and lowest pole to podium conversion rates? Done
+    --10 Which countries produce the best and worst drivers? Scatterplot visual Done
