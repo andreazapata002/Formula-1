@@ -777,8 +777,6 @@ GO
 
 -- #14 HAM VER BOT dominance: Analyze how many GPs did this famous trio take the podium.
 
--- #14 HAM VER BOT dominance: Analyze how many GPs did this famous trio take the podium.
-
 DROP PROCEDURE IF EXISTS usp_GetTrioPodiums
 GO
 
@@ -834,7 +832,6 @@ GO
 
 -- #15 Which constructors have the fastest pit stops based on average pit-stop duration?
 
--- #15 Which constructors have the fastest pit stops based on average pit-stop duration?
 
 DROP PROCEDURE IF EXISTS usp_GetConstructorPitStopRankings
 GO
