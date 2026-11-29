@@ -60,8 +60,12 @@ EXEC usp_GetHomeCurse -- -> leave NULL for all or pass driver code (IE: HAM, VER
 
 -- #12 Which Formula 1 drivers are most likely to win a race when starting from pole position?
 
+-- #13 How often does the pole-sitter finish on the podium at each Grand Prix (minimum 5 races)?
+
 
 EXEC usp_GetPoleToWin
+
+EXEC usp_GetPoleToPodium
 
 --------------------------------------------------------------------------------------------------------------------------
 
@@ -726,9 +730,32 @@ AS
     END
 GO
 
+--------------------------------------------------------------------------------------------------------------------------
 
+-- #13 How often does the pole-sitter finish on the podium at each Grand Prix (minimum 5 races)?
 
+DROP PROCEDURE IF EXISTS usp_GetPoleToPodium
+GO
 
+CREATE PROCEDURE usp_GetPoleToPodium
+AS
+    BEGIN
+        SELECT 
+            ra.name AS RaceName,
+            COUNT(*) AS TotalRaces,
+            SUM(CASE WHEN r.positionOrder <= 3 THEN 1 ELSE 0 END) AS PodiumsFromPole,
+            CAST(ROUND(SUM(CASE WHEN r.positionOrder <= 3 THEN 1 ELSE 0 END) * 100.00 / COUNT(*), 2) AS DECIMAL(10,2)) AS PodiumRatePercent
+        FROM dbo.Results r
+        JOIN dbo.Races ra 
+            ON r.raceId = ra.raceId
+        WHERE r.grid = 1
+        GROUP BY ra.name
+        HAVING COUNT(*) >= 5
+        ORDER BY PodiumRatePercent DESC;
+    END
+GO
+
+--------------------------------------------------------------------------------------------------------------------------
 
 -- Query ideas:
     -- Note: These are not necessarily all the ones we should do. We can just pick a few and think of others on the fly.
