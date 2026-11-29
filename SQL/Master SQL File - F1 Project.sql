@@ -630,8 +630,12 @@ SELECT
     CONCAT('[', d.code,']', ' ', d.forename, ' ', d.surname, ', ', d.nationality) AS Driver,
     cm.Country AS HomeCountry,
     COUNT(*) AS HomeRaceCount,
-    COUNT(CASE WHEN r.position = 1 THEN 1 END) AS HomeWins,
+    COUNT(CASE WHEN r.position IS NULL OR r.position < 0 THEN 1 END) AS HomeDNFs,
+    COUNT(CASE WHEN r.position >= 15 THEN 1 END) AS OutsideMidfield,
+    CAST(COUNT(CASE WHEN r.points = 0 THEN 1 END)*100.00/COUNT(*)AS DECIMAL (10,2)) AS PctOutsidePoints,
+    CAST(COUNT(CASE WHEN r.position IS NULL OR r.position < 0 THEN 1 END)*100.00/COUNT(*)AS DECIMAL (10,2)) AS PctDNF,
     COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) AS HomePodiums,
+    COUNT(CASE WHEN r.position = 1 THEN 1 END) AS HomeWins,
     ISNULL(CAST(AVG(r.position*1.00) AS DECIMAL (10,2)), 0) AS HomeAvgPosition
 FROM drivers d
 JOIN results r
@@ -642,23 +646,22 @@ JOIN circuits c
     ON rs.circuitId = c.circuitId
 JOIN #CountryMapping cm
     ON d.nationality = cm.nationality
-WHERE cm.country = c.country
+WHERE cm.country = c.country --AND (@DriverCode IS NULL OR d.code = @DriverCode)
 GROUP BY
     d.code, d.forename, d.surname, d.nationality, cm.Country
-HAVING SUM(r.points) > 0
+HAVING COUNT(*) > 1 -- Filtering out one-offs
 ORDER BY HomeAvgPosition DESC
 
 --------------------------------------------------------------------------------------------------------------------------
 
 -- Query ideas:
     --1 Top bad drivers: Which drivers had the most crashes and spins?
-    --2 Is the home race curse real? Match drivers and their home races to analyze how many wins or points they scored. -Done
+    --2 Is the home race curse real? Match drivers and their home races to analyze how many wins or points they scored. Done
     --3 Unluckiest drivers: Drivers with the most retirements caused by car issues.
     --4 Top and worst circuits by driver: Analyze which circuits do specific drivers perform better or worse in.
     --5 Races accross the world: Use the geographical data from the circuits table to show a map (if DBcode has that capability).
     --6 Pit stops
-    --7 HAM VER BOT dominance: Analyze how many GPs did this famous trio take the podium. -Done 
-    --8 Which drivers have the best pole position to race win conversion rates? -Done
-    --9 Which circuits have the highest and lowest pole to podium conversion rates? -Done
-    --10 Which countries produce the best and worst drivers? Scatterplot visual -Done
-
+    --7 HAM VER BOT dominance: Analyze how many GPs did this famous trio take the podium. Done 
+    --8 Which drivers have the best pole position to race win conversion rates? Done
+    --9 Which circuits have the highest and lowest pole to podium conversion rates? Done
+    --10 Which countries produce the best and worst drivers? Scatterplot visual Done
