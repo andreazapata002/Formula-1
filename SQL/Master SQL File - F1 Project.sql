@@ -597,7 +597,7 @@ BEGIN
 
                 INSERT INTO #CountryMapping
                     (Nationality, Country) VALUES
-                    ('British', 'United Kingdom'),
+                    ('British', 'UK'), -- Had to change from United Kingdom to UK since not having UK was making the main query drop drivers -> Circuits uses UK
                     ('German', 'Germany'),
                     ('Brazilian', 'Brazil'),
                     ('French', 'France'),
@@ -607,7 +607,7 @@ BEGIN
                     ('Spanish', 'Spain'),
                     ('Australian', 'Australia'),
                     ('Russian', 'Russia'),
-                    ('American', 'United States'),
+                    ('American', 'USA'), -- Had to change from United States to USA since not having USA was making the main query drop drivers -> Circuits uses USA
                     ('Canadian', 'Canada'),
                     ('Finnish', 'Finland'),
                     ('Austrian', 'Austria'),
@@ -640,7 +640,7 @@ SELECT
     CAST(COUNT(CASE WHEN r.position IS NULL OR r.position < 0 THEN 1 END)*100.00/COUNT(*)AS DECIMAL (10,2)) AS HomePctDNF,
     COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) AS HomePodiums,
     COUNT(CASE WHEN r.position = 1 THEN 1 END) AS HomeWins,
-    CAST(AVG(r.position*1.00) AS DECIMAL (10,2)) AS HomeAvgPosition
+    CAST(AVG(r.positionorder*1.00) AS DECIMAL (10,2)) AS HomeAvgPosition
 FROM drivers d
 JOIN results r
     ON d.driverId = r.driverId
@@ -665,7 +665,7 @@ SELECT
     CAST(COUNT(CASE WHEN r.position IS NULL OR r.position < 0 THEN 1 END)*100.00/COUNT(*)AS DECIMAL (10,2)) AS AwayPctDNF,
     COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) AS AwayPodiums,
     COUNT(CASE WHEN r.position = 1 THEN 1 END) AS AwayWins,
-    CAST(AVG(r.position*1.00) AS DECIMAL (10,2)) AS AwayAvgPosition
+    CAST(AVG(r.positionorder*1.00) AS DECIMAL (10,2)) AS AwayAvgPosition
 FROM drivers d
 JOIN results r
     ON d.driverId = r.driverId
@@ -684,12 +684,14 @@ SELECT
     h.Driver,
     h.HomeCountry,
     CONCAT('Home: ', h.HomeDNFs, ' | Away: ', a.AwayDNFs) AS DNFs,
-    h.HomePctDNF - a.AwayPctDNF AS Away_vs_Home_DNF_Pct,
-    h.HomePctOutsidePoints - a.AwayPctOutsidePoints AS Away_vs_Home__PctOutsidePoints,
-    CONCAT('Home: ', h.HomeAvgPosition, ' | Away: ', a.AwayAvgPosition) AS Away_vs_Home_AvgPosition
+    h.HomePctDNF - a.AwayPctDNF AS Home_vs_Away_DNF_Pct,
+    h.HomePctOutsidePoints - a.AwayPctOutsidePoints AS Home_vs_Away_PctOutsidePoints,
+    CONCAT('Home: ', h.HomeAvgPosition, ' | Away: ', a.AwayAvgPosition) AS Home_vs_Away_AvgPosition,
+    h.HomeAvgPosition - a.AwayAvgPosition AS Home_vs_Away_AvgPos_Diff
 FROM HomeStats h
 JOIN AwayStats a
 ON h.driverId = a.driverId
+ORDER BY Home_vs_Away_DNF_Pct, Home_vs_Away_AvgPosition
 END
 --------------------------------------------------------------------------------------------------------------------------
 EXEC usp_GetHomeCurse
