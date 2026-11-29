@@ -71,6 +71,13 @@ EXEC usp_GetPoleToPodium
 
 --------------------------------------------------------------------------------------------------------------------------
 
+-- #### Procedure using the #TrioPodiums temp table ####
+
+-- #14 HAM VER BOT dominance: Analyze how many GPs did this famous trio take the podium.
+
+EXEC usp_GetTrioPodiums
+
+--------------------------------------------------------------------------------------------------------------------------
 
 -- Exploratory Query #1: 
 -- Getting all the drivers and their cumulative wins / points.
@@ -757,6 +764,41 @@ AS
         ORDER BY PodiumRatePercent DESC;
     END
 GO
+
+--------------------------------------------------------------------------------------------------------------------------
+
+-- #14 HAM VER BOT dominance: Analyze how many GPs did this famous trio take the podium.
+
+DROP PROCEDURE IF EXISTS usp_GetTrioPodiums
+GO
+
+CREATE PROCEDURE usp_GetTrioPodiums
+AS
+    BEGIN
+        DROP TABLE IF EXISTS #TrioPodiums;
+
+        SELECT 
+            ra.raceId,
+            ra.year AS Season,
+            ra.name AS RaceName,
+            d.code AS DriverCode
+        INTO #TrioPodiums
+        FROM dbo.Results r
+        JOIN dbo.Drivers d ON r.driverId = d.driverId
+        JOIN dbo.Races ra ON r.raceId = ra.raceId
+        WHERE r.positionOrder <= 3
+        AND d.code IN ('HAM', 'VER', 'BOT');
+
+        SELECT 
+            Season,
+            RaceName
+        FROM #TrioPodiums
+        GROUP BY raceId, Season, RaceName
+        HAVING COUNT(DISTINCT DriverCode) = 3
+        ORDER BY Season;
+    END
+GO
+
 
 --------------------------------------------------------------------------------------------------------------------------
 
