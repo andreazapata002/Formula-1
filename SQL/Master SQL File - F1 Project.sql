@@ -777,34 +777,56 @@ GO
 
 -- #14 HAM VER BOT dominance: Analyze how many GPs did this famous trio take the podium.
 
+-- #14 HAM VER BOT dominance: Analyze how many GPs did this famous trio take the podium.
+
 DROP PROCEDURE IF EXISTS usp_GetTrioPodiums
 GO
 
 CREATE PROCEDURE usp_GetTrioPodiums
 AS
-    BEGIN
-        DROP TABLE IF EXISTS #TrioPodiums;
+BEGIN
+    DROP TABLE IF EXISTS #TrioPodiums;
 
-        SELECT 
-            ra.raceId,
-            ra.year AS Season,
-            ra.name AS RaceName,
-            d.code AS DriverCode
-        INTO #TrioPodiums
-        FROM dbo.Results r
-        JOIN dbo.Drivers d ON r.driverId = d.driverId
-        JOIN dbo.Races ra ON r.raceId = ra.raceId
+    WITH PodiumScorers AS (
+        SELECT
+            r.raceId,
+            r.positionOrder AS PodiumPosition,
+            d.surname AS PodiumDriver,
+            CONCAT('#', r.positionOrder, ': ', d.surname) AS PodiumEntry
+        FROM dbo.Drivers d
+        JOIN dbo.Results r
+            ON d.driverId = r.driverId
         WHERE r.positionOrder <= 3
-        AND d.code IN ('HAM', 'VER', 'BOT');
+    )
+    SELECT 
+        ra.raceId,
+        ra.year AS Season,
+        ra.name AS RaceName,
+        d.code AS DriverCode,
+        ps.PodiumPosition,
+        ps.PodiumDriver,
+        ps.PodiumEntry
+    INTO #TrioPodiums
+    FROM dbo.Results r
+    JOIN dbo.Drivers d
+        ON r.driverId = d.driverId
+    JOIN dbo.Races ra
+        ON r.raceId = ra.raceId
+    JOIN PodiumScorers ps
+        ON r.raceId = ps.raceId
+       AND r.positionOrder = ps.PodiumPosition
+    WHERE r.positionOrder <= 3
+      AND d.code IN ('HAM', 'VER', 'BOT');
 
-        SELECT 
-            Season,
-            RaceName
-        FROM #TrioPodiums
-        GROUP BY raceId, Season, RaceName
-        HAVING COUNT(DISTINCT DriverCode) = 3
-        ORDER BY Season;
-    END
+    SELECT 
+        Season,
+        RaceName,
+        STRING_AGG(PodiumEntry, ' | ') WITHIN GROUP (ORDER BY PodiumPosition ASC) AS PodiumOrder
+    FROM #TrioPodiums
+    GROUP BY raceId, Season, RaceName
+    HAVING COUNT(DISTINCT DriverCode) = 3
+    ORDER BY Season;
+END
 GO
 
 
