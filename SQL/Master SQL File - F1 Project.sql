@@ -54,6 +54,8 @@ EXEC usp_GetDriverEraDominance 2
 
 EXEC usp_GetCountryDrivers
 
+EXEC usp_GetHomeCurse
+
 --------------------------------------------------------------------------------------------------------------------------
 
 -- Exploratory Query #1: 
@@ -636,7 +638,7 @@ SELECT
     CAST(COUNT(CASE WHEN r.position IS NULL OR r.position < 0 THEN 1 END)*100.00/COUNT(*)AS DECIMAL (10,2)) AS PctDNF,
     COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) AS HomePodiums,
     COUNT(CASE WHEN r.position = 1 THEN 1 END) AS HomeWins,
-    ISNULL(CAST(AVG(r.position*1.00) AS DECIMAL (10,2)), 0) AS HomeAvgPosition
+    CAST(AVG(r.position*1.00) AS DECIMAL (10,2)) AS HomeAvgPosition
 FROM drivers d
 JOIN results r
     ON d.driverId = r.driverId
@@ -650,10 +652,10 @@ WHERE cm.country = c.country --AND (@DriverCode IS NULL OR d.code = @DriverCode)
 GROUP BY
     d.code, d.forename, d.surname, d.nationality, cm.Country
 HAVING COUNT(*) > 1 -- Filtering out one-offs
-ORDER BY HomeAvgPosition DESC
-
+ORDER BY PctDNF DESC, PctOutsidePoints DESC
+END
 --------------------------------------------------------------------------------------------------------------------------
-
+EXEC usp_GetHomeCurse
 -- Query ideas:
     --1 Top bad drivers: Which drivers had the most crashes and spins?
     --2 Is the home race curse real? Match drivers and their home races to analyze how many wins or points they scored. Done
