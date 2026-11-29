@@ -79,6 +79,14 @@ EXEC usp_GetTrioPodiums
 
 --------------------------------------------------------------------------------------------------------------------------
 
+-- #### Procedure ranking constructor pit-stop speed using DENSE_RANK() ####
+
+-- #15 Which constructors have the fastest pit stops based on average pit-stop duration?
+
+EXEC usp_GetConstructorPitStopRankings
+
+--------------------------------------------------------------------------------------------------------------------------
+
 -- Exploratory Query #1: 
 -- Getting all the drivers and their cumulative wins / points.
 
@@ -799,6 +807,36 @@ AS
     END
 GO
 
+
+--------------------------------------------------------------------------------------------------------------------------
+
+-- #15 Which constructors have the fastest pit stops based on average pit-stop duration?
+
+-- #15 Which constructors have the fastest pit stops based on average pit-stop duration?
+
+DROP PROCEDURE IF EXISTS usp_GetConstructorPitStopRankings
+GO
+
+CREATE PROCEDURE usp_GetConstructorPitStopRankings
+AS
+    BEGIN
+        SELECT
+            c.name AS ConstructorName,
+            COUNT(*) AS TotalPitStops,
+            ROUND(AVG(CAST(p.milliseconds AS FLOAT)) / 1000.0, 2) AS AvgPitStopSeconds,
+            DENSE_RANK() OVER (ORDER BY AVG(CAST(p.milliseconds AS FLOAT)) ASC) AS SpeedRank
+        FROM dbo.Pit_stops p
+        JOIN dbo.Results r
+            ON p.raceId = r.raceId
+            AND p.driverId = r.driverId
+        JOIN dbo.Constructors c
+            ON r.constructorId = c.constructorId
+        WHERE p.milliseconds < 60000 -- Excludes red-flag delays over 60 seconds
+        GROUP BY c.name
+        HAVING COUNT(*) >= 50
+        ORDER BY SpeedRank ASC;
+    END
+GO
 
 --------------------------------------------------------------------------------------------------------------------------
 
