@@ -58,7 +58,8 @@ EXEC usp_GetHomeCurse -- -> leave NULL for all or pass driver code (IE: HAM, VER
 
 --------------------------------------------------------------------------------------------------------------------------#
 
----- #12 Which Formula 1 drivers are most likely to win a race when starting from pole position?
+-- #12 Which Formula 1 drivers are most likely to win a race when starting from pole position?
+
 
 EXEC usp_GetPoleToWin
 
@@ -715,7 +716,7 @@ AS
             d.surname, 
             COUNT(*) AS TotalPoles,
             SUM(CASE WHEN r.positionOrder = 1 THEN 1 ELSE 0 END) AS WinsFromPole,
-            ROUND(SUM(CASE WHEN r.positionOrder = 1 THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS WinRatePercent
+            CAST(ROUND(SUM(CASE WHEN r.positionOrder = 1 THEN 1 ELSE 0 END) * 100.00 / COUNT(*), 2) AS DECIMAL(10,2)) AS WinRatePercent
         FROM dbo.Results r
         JOIN dbo.Drivers d ON r.driverId = d.driverId
         WHERE r.grid = 1
@@ -724,6 +725,9 @@ AS
         ORDER BY WinRatePercent DESC;
     END
 GO
+
+
+
 
 
 -- Query ideas:
