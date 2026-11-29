@@ -588,54 +588,56 @@ CREATE PROCEDURE usp_GetHomeCurse
 @DriverCode CHAR(3) = NULL
 AS
 BEGIN
-        DROP TABLE IF EXISTS #CountryMapping; -- Reusing previous temp table
+            DROP TABLE IF EXISTS #CountryMapping; -- Reusing previous temp table
 
-        CREATE TABLE #CountryMapping (
-            Nationality VARCHAR (50),
-            Country VARCHAR (50)
-        );
+            CREATE TABLE #CountryMapping (
+                Nationality VARCHAR (50),
+                Country VARCHAR (50)
+            );
 
-        INSERT INTO #CountryMapping
-            (Nationality, Country) VALUES
-            ('British', 'United Kingdom'),
-            ('German', 'Germany'),
-            ('Brazilian', 'Brazil'),
-            ('French', 'France'),
-            ('Japanese', 'Japan'),
-            ('Italian', 'Italy'),
-            ('Dutch', 'Netherlands'),
-            ('Spanish', 'Spain'),
-            ('Australian', 'Australia'),
-            ('Russian', 'Russia'),
-            ('American', 'United States'),
-            ('Canadian', 'Canada'),
-            ('Finnish', 'Finland'),
-            ('Austrian', 'Austria'),
-            ('Belgian', 'Belgium'),
-            ('Indian', 'India'),
-            ('Mexican', 'Mexico'),
-            ('New Zealander', 'New Zealand'),
-            ('Argentinian' , 'Argentina'),
-            ('Chinese', 'China'),
-            ('Colombian', 'Colombia'),
-            ('Danish', 'Denmark'),
-            ('Indonesian', 'Indonesia'),
-            ('Monegasque', 'Monaco'),
-            ('Polish', 'Poland'),
-            ('Portuguese', 'Portugal'),
-            ('Swedish', 'Sweden'),
-            ('Swiss', 'Switzerland'),
-            ('Thai', 'Thailand'),
-            ('Venezuelan', 'Venezuela');
+                INSERT INTO #CountryMapping
+                    (Nationality, Country) VALUES
+                    ('British', 'United Kingdom'),
+                    ('German', 'Germany'),
+                    ('Brazilian', 'Brazil'),
+                    ('French', 'France'),
+                    ('Japanese', 'Japan'),
+                    ('Italian', 'Italy'),
+                    ('Dutch', 'Netherlands'),
+                    ('Spanish', 'Spain'),
+                    ('Australian', 'Australia'),
+                    ('Russian', 'Russia'),
+                    ('American', 'United States'),
+                    ('Canadian', 'Canada'),
+                    ('Finnish', 'Finland'),
+                    ('Austrian', 'Austria'),
+                    ('Belgian', 'Belgium'),
+                    ('Indian', 'India'),
+                    ('Mexican', 'Mexico'),
+                    ('New Zealander', 'New Zealand'),
+                    ('Argentinian' , 'Argentina'),
+                    ('Chinese', 'China'),
+                    ('Colombian', 'Colombia'),
+                    ('Danish', 'Denmark'),
+                    ('Indonesian', 'Indonesia'),
+                    ('Monegasque', 'Monaco'),
+                    ('Polish', 'Poland'),
+                    ('Portuguese', 'Portugal'),
+                    ('Swedish', 'Sweden'),
+                    ('Swiss', 'Switzerland'),
+                    ('Thai', 'Thailand'),
+                    ('Venezuelan', 'Venezuela');
 
+WITH HomeStats AS(
 SELECT
+    d.driverId,
     CONCAT('[', d.code,']', ' ', d.forename, ' ', d.surname, ', ', d.nationality) AS Driver,
     cm.Country AS HomeCountry,
     COUNT(*) AS HomeRaceCount,
     COUNT(CASE WHEN r.position IS NULL OR r.position < 0 THEN 1 END) AS HomeDNFs,
-    COUNT(CASE WHEN r.position >= 15 THEN 1 END) AS OutsideMidfield,
-    CAST(COUNT(CASE WHEN r.points = 0 THEN 1 END)*100.00/COUNT(*)AS DECIMAL (10,2)) AS PctOutsidePoints,
-    CAST(COUNT(CASE WHEN r.position IS NULL OR r.position < 0 THEN 1 END)*100.00/COUNT(*)AS DECIMAL (10,2)) AS PctDNF,
+    COUNT(CASE WHEN r.position >= 15 THEN 1 END) AS HomeOutsideMidfield,
+    CAST(COUNT(CASE WHEN r.points = 0 THEN 1 END)*100.00/COUNT(*)AS DECIMAL (10,2)) AS HomePctOutsidePoints,
+    CAST(COUNT(CASE WHEN r.position IS NULL OR r.position < 0 THEN 1 END)*100.00/COUNT(*)AS DECIMAL (10,2)) AS HomePctDNF,
     COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) AS HomePodiums,
     COUNT(CASE WHEN r.position = 1 THEN 1 END) AS HomeWins,
     CAST(AVG(r.position*1.00) AS DECIMAL (10,2)) AS HomeAvgPosition
@@ -650,9 +652,43 @@ JOIN #CountryMapping cm
     ON d.nationality = cm.nationality
 WHERE cm.country = c.country --AND (@DriverCode IS NULL OR d.code = @DriverCode)
 GROUP BY
-    d.code, d.forename, d.surname, d.nationality, cm.Country
+    d.driverId, d.code, d.forename, d.surname, d.nationality, cm.Country
 HAVING COUNT(*) > 1 -- Filtering out one-offs
-ORDER BY PctDNF DESC, PctOutsidePoints DESC
+),
+AwayStats AS( -- Repurposing previous CTE to show non-home stats to compare in main select
+SELECT
+    d.driverId,
+    COUNT(*) AS AwayRaceCount,
+    COUNT(CASE WHEN r.position IS NULL OR r.position < 0 THEN 1 END) AS AwayDNFs,
+    COUNT(CASE WHEN r.position >= 15 THEN 1 END) AS AwayOutsideMidfield,
+    CAST(COUNT(CASE WHEN r.points = 0 THEN 1 END)*100.00/COUNT(*)AS DECIMAL (10,2)) AS AwayPctOutsidePoints,
+    CAST(COUNT(CASE WHEN r.position IS NULL OR r.position < 0 THEN 1 END)*100.00/COUNT(*)AS DECIMAL (10,2)) AS AwayPctDNF,
+    COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) AS AwayPodiums,
+    COUNT(CASE WHEN r.position = 1 THEN 1 END) AS AwayWins,
+    CAST(AVG(r.position*1.00) AS DECIMAL (10,2)) AS AwayAvgPosition
+FROM drivers d
+JOIN results r
+    ON d.driverId = r.driverId
+JOIN races rs
+    ON r.raceId = rs.raceId
+JOIN circuits c 
+    ON rs.circuitId = c.circuitId
+JOIN #CountryMapping cm
+    ON d.nationality = cm.nationality
+WHERE cm.country <> c.country -- Using <> instead of = to get non-home races  --AND (@DriverCode IS NULL OR d.code = @DriverCode)
+GROUP BY
+    d.driverId, d.code, d.forename, d.surname, d.nationality, cm.Country
+HAVING COUNT(*) > 1 -- Filtering out one-offs
+)
+SELECT
+    h.Driver,
+    CONCAT('Away: ', a.AwayDNFs, ' | Home: ', h.HomeDNFs) AS DNFs,
+    a.AwayPctDNF - h.HomePctDNF AS Away_vs_Home_DNF_Pct,
+    a.AwayPctOutsidePoints - h.HomePctOutsidePoints AS Away_vs_Home__PctOutsidePoints,
+    CONCAT('Away: ', a.AwayAvgPosition, ' | Home: ', h.HomeAvgPosition) AS Away_vs_Home_AvgPosition
+FROM HomeStats h
+JOIN AwayStats a
+ON h.driverId = a.driverId
 END
 --------------------------------------------------------------------------------------------------------------------------
 EXEC usp_GetHomeCurse
