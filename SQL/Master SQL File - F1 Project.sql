@@ -24,7 +24,7 @@ EXEC usp_GetRaces NULL -- -> leave NULL for all or pass a year (between 2006 and
 
 -- #### Procedures using the vRegulationEras view ####
 
--- They must be run with from eras 1 through 4.
+-- They should be run with from eras 1 through 4.
 -- The reason it was designed like that is that the amount of points awarded per win is not the same through eras. 
 -- Although the difference may not be huge, leaving eras by themselves is a good way to compare apples to apples.
 
@@ -32,11 +32,11 @@ EXEC usp_GetRaces NULL -- -> leave NULL for all or pass a year (between 2006 and
 
 -- #5 Which drivers dominated accross the regulation changes? 
 
-EXEC usp_GetDriverEraPoints 3
+EXEC usp_GetDriverEraPoints 4
 
 -- #6 By percentage of points, which teams were dominant in the constructor championships accross the eras?
 
-EXEC usp_GetConstructorEraDominance 2
+EXEC usp_GetConstructorEraDominance 3
 
 -- #7 Which drivers were dominant in the driver championships accross the eras?
 
@@ -167,7 +167,7 @@ EXEC usp_GetCountryDrivers
     AS
     BEGIN
         SELECT
-            d.forename AS FirstName, 
+        d.forename AS FirstName, 
         d.surname AS LastName,
         d.code AS DriverCode,
         DATEDIFF(year, d.dob, GETDATE()) AS CurrentAge,
@@ -330,28 +330,35 @@ BEGIN
     FROM vRegulationEras
     WHERE era_num = @era_num
 
-    SELECT
-        d.forename AS FirstName, 
-        d.surname AS LastName,
-        d.code AS DriverCode,
-        COUNT(CASE WHEN r.position = 1 THEN 1 END) AS Wins, 
-        COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) AS Podiums,
-        ISNULL(CAST(AVG(r.position*1.00) AS DECIMAL (10,2)), 0) AS AvgPosition,
-        SUM(r.points) AS Points,
-        ISNULL(CAST(AVG(r.points*1.00) AS DECIMAL (10,2)), 0) AS AvgPoints
-    FROM drivers d
-    JOIN results r
-        ON d.driverId = r.driverId
-    JOIN vRegulationEras re -- Joining the era view
-        ON r.raceId = re.raceId
-    WHERE re.era_num = @era_num -- Filtering based on the number passed to the variable
-    GROUP BY
-        d.code,
-        d.forename,
-        d.surname,
-        d.dob,
-        d.nationality
-    ORDER BY points DESC
+    IF @era_num  >= 1 AND @era_num <= 4
+        BEGIN
+            SELECT
+                    d.forename AS FirstName, 
+                    d.surname AS LastName,
+                    d.code AS DriverCode,
+                    COUNT(CASE WHEN r.position = 1 THEN 1 END) AS Wins, 
+                    COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) AS Podiums,
+                    ISNULL(CAST(AVG(r.position*1.00) AS DECIMAL (10,2)), 0) AS AvgPosition,
+                    SUM(r.points) AS Points,
+                    ISNULL(CAST(AVG(r.points*1.00) AS DECIMAL (10,2)), 0) AS AvgPoints
+                FROM drivers d
+                JOIN results r
+                    ON d.driverId = r.driverId
+                JOIN vRegulationEras re -- Joining the era view
+                    ON r.raceId = re.raceId
+                WHERE re.era_num = @era_num -- Filtering based on the number passed to the variable
+                GROUP BY
+                    d.code,
+                    d.forename,
+                    d.surname,
+                    d.dob,
+                    d.nationality
+            ORDER BY points DESC
+        END
+        ELSE
+        BEGIN
+            SELECT 'Select 1 through 4' AS Message;
+        END
 END
 
 GO
@@ -372,25 +379,32 @@ BEGIN
         FROM vRegulationEras
         WHERE era_num = @era_num
 
-        SELECT TOP 5
-            DENSE_RANK() OVER (ORDER BY SUM(cr.points) DESC) AS ConstructorRank,
-            c.name AS Team,
-            SUM(cr.points) AS ConstructorPoints,
-            SUM(SUM(cr.points)) OVER () AS TotalEraPoints,
-            CONCAT(
-            CAST(SUM(cr.points)*100 / SUM(SUM(cr.points)) OVER(PARTITION BY era_num)
-            AS DECIMAL (5,2)
-            ), '%') AS PctTotal
-        FROM constructors c
-        JOIN constructor_results cr
-            ON c.constructorId = cr.constructorId
-        JOIN vRegulationEras ve
-            ON cr.raceId = ve.raceId
-        WHERE era_num = @era_num
-        GROUP BY
-            ve.era_num,
-            c.name
-        ORDER BY ConstructorPoints DESC
+    IF @era_num  >= 1 AND @era_num <= 4
+        BEGIN
+            SELECT TOP 5
+                DENSE_RANK() OVER (ORDER BY SUM(cr.points) DESC) AS ConstructorRank,
+                c.name AS Team,
+                SUM(cr.points) AS ConstructorPoints,
+                SUM(SUM(cr.points)) OVER () AS TotalEraPoints,
+                CONCAT(
+                CAST(SUM(cr.points)*100 / SUM(SUM(cr.points)) OVER(PARTITION BY era_num)
+                AS DECIMAL (5,2)
+                ), '%') AS PctTotal
+            FROM constructors c
+            JOIN constructor_results cr
+                ON c.constructorId = cr.constructorId
+            JOIN vRegulationEras ve
+                ON cr.raceId = ve.raceId
+            WHERE era_num = @era_num
+            GROUP BY
+                ve.era_num,
+                c.name
+            ORDER BY ConstructorPoints DESC
+        END
+        ELSE
+        BEGIN
+            SELECT 'Select 1 through 4' AS Message;
+        END
 END
 
 GO
@@ -411,26 +425,33 @@ BEGIN
         FROM vRegulationEras
         WHERE era_num = @era_num
 
-    SELECT TOP 5
-        DENSE_RANK() OVER (ORDER BY SUM(r.points) DESC) AS DriverRank,
-        CONCAT(d.code, ' | ', d.forename, ' ', d.surname) AS Driver,
-        SUM(r.points) AS DriverPoints,
-        SUM(SUM(r.points)) OVER () AS TotalEraPoints,
-        CONCAT(
-        CAST(SUM(r.points)*100 / SUM(SUM(r.points)) OVER(PARTITION BY era_num)
-        AS DECIMAL (5,2)
-        ), '%') AS PctTotal
-    FROM drivers d
-    JOIN results r
-        ON d.driverId = r.driverId
-    JOIN vRegulationEras ve
-        ON r.raceId = ve.raceId
-    WHERE era_num = @era_num
-    GROUP BY
-        ve.era_num,
-        d.code,
-        CONCAT(d.code, ' | ', d.forename, ' ', d.surname)
-    ORDER BY DriverPoints DESC
+    IF @era_num  >= 1 AND @era_num <= 4
+        BEGIN
+            SELECT TOP 5
+                DENSE_RANK() OVER (ORDER BY SUM(r.points) DESC) AS DriverRank,
+                CONCAT(d.code, ' | ', d.forename, ' ', d.surname) AS Driver,
+                SUM(r.points) AS DriverPoints,
+                SUM(SUM(r.points)) OVER () AS TotalEraPoints,
+                CONCAT(
+                CAST(SUM(r.points)*100 / SUM(SUM(r.points)) OVER(PARTITION BY era_num)
+                AS DECIMAL (5,2)
+                ), '%') AS PctTotal
+            FROM drivers d
+            JOIN results r
+                ON d.driverId = r.driverId
+            JOIN vRegulationEras ve
+                ON r.raceId = ve.raceId
+            WHERE era_num = @era_num
+            GROUP BY
+                ve.era_num,
+                d.code,
+                CONCAT(d.code, ' | ', d.forename, ' ', d.surname)
+            ORDER BY DriverPoints DESC
+        END
+        ELSE
+        BEGIN
+            SELECT 'Select 1 through 4' AS Message;
+        END
 END
 
 --------------------------------------------------------------------------------------------------------------------------
@@ -554,6 +575,31 @@ BEGIN
         ORDER BY DriverCountBucket ASC, Points DESC, DriverCount DESC, Country ASC;
 
 END
+
+-- #11 Is the home race curse real? Match drivers and their home races to analyze performance.
+
+DROP PROCEDURE IF EXISTS usp_GetHomeCurse
+
+GO
+
+CREATE PROCEDURE usp_GetHomeCurse
+@DriverCode CHAR(3) = NULL
+AS
+BEGIN
+SELECT
+    CONCAT('[', d.code,']', ' ', d.forename, ' ', d.surname, ' ', d.nationality),
+    cm.Country AS HomeCountry,
+    COUNT(*) AS HomeRaceCount,
+    COUNT(CASE WHEN r.position = 1 THEN 1 END) AS HomeWins, 
+    COUNT(CASE WHEN r.position >= 1 AND r.position <= 3 THEN 1 END) AS HomePodiums,
+    ISNULL(CAST(AVG(r.position*1.00) AS DECIMAL (10,2)), 0) AS HomeAvgPosition,
+    SUM(r.points) AS HomeTotalPoints,
+    ISNULL(CAST(AVG(r.points*1.00) AS DECIMAL (10,2)), 0) AS HomeAvgPoints
+FROM drivers d
+JOIN results r
+    ON d.driverId = r.driverId
+JOIN races rs
+    ON r.racerId = 
 
 --------------------------------------------------------------------------------------------------------------------------
 
