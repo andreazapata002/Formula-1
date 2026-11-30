@@ -1,3 +1,19 @@
+# Formula-1 Analysis
+
+This Dataset is filtered from the 2006 Bahrain GP up to the 2026 Abu Dhabi GP. At the time the dataset was downloaded and transformed, the latest race with results was the Las Vegas GP (Nov 22nd 2026). The Qatar and Abu Dhabi races are present in the dataset, but they haven't happened as of 11/26/26.
+
+The raw CSVs were downloaded from Kaggle (URL: https://www.kaggle.com/datasets/jtrotman/formula-1-race-data/data), and Google Antigravity was used to transform them into SQL scripts to create and populate the tables (CSV -> Python -> SQL). After the conversion was done and the statements were run, the dataset was heavily queried to ensure the results were solid, using the knowledge we have of Formula 1 to ensure that the data is solid.
+
+The goal of this project was to mainly analyze team and driver performance through the different Formula 1 Eras, to determine which drivers and constructors were dominant during each era. In this 2006 - 2026 subset of the data, there are 4 distinct eras.
+
+In addition to the previous goal, we also wanted to check on popular online references about F1: The driver "home race curse", as well as the HAM (Lewis Hamilton) VER (Max Verstappen) BOT (Valteri Bottas) dominance, which viewers mentioned caused screen damage on televisions because of how long they dominated races for.
+
+After the initial round of prompts, a prompt asking what tool we could use to generate an ER diagram to reference while working on the queries, and Antigravity (Neon Very High) generated the diagrams.
+
+The Python script and SQL files can be found inside "Database Creation" inside main. The ER diagram can be found inside the "ER" folder inside main.
+
+Below are the prompts that were used to filter and transform the raw data.
+
 # **##### Original Antigravity prompt #####**
 
 
