@@ -54,6 +54,8 @@ EXEC usp_GetDriverEraDominance 2
 
 EXEC usp_GetCountryDrivers
 
+-- #11 Is the home race curse real? Matching drivers to their homerace to analyze overall performance at home and away from home.
+
 EXEC usp_GetHomeCurse -- -> leave NULL for all or pass driver code (IE: HAM, VER, ALO, TSU)
 
 --------------------------------------------------------------------------------------------------------------------------
@@ -62,10 +64,9 @@ EXEC usp_GetHomeCurse -- -> leave NULL for all or pass driver code (IE: HAM, VER
 
 -- #12 Which Formula 1 drivers are most likely to win a race when starting from pole position?
 
--- #13 How often does the pole-sitter finish on the podium at each Grand Prix (minimum 5 races)?
-
-
 EXEC usp_GetPoleToWin
+
+-- #13 How often does the pole-sitter finish on the podium at each Grand Prix (minimum 5 races)?
 
 EXEC usp_GetPoleToPodium
 
@@ -112,7 +113,7 @@ EXEC usp_GetConstructorPitStopRankings
         d.surname,
         d.dob,
         d.nationality
-    ORDER BY points DESC
+    ORDER BY points DESC;
 
 -- Exploratory Query #2: 
 -- Getting all the teams and their cumulative wins/points.
@@ -140,7 +141,7 @@ EXEC usp_GetConstructorPitStopRankings
         c.name,
         c.nationality,
         trw.Race_Wins
-    ORDER BY points DESC
+    ORDER BY points DESC;
 
 -- Exploratory Query #3: 
 -- Getting all the races, removing country abbreviations, and adding the the podium scorers for those races.
@@ -178,7 +179,7 @@ EXEC usp_GetConstructorPitStopRankings
         r.date,
         c.name,
         c.country
-    ORDER BY r.date DESC
+    ORDER BY r.date DESC;
 
 --------------------------------------------------------------------------------------------------------------------------
 
@@ -188,7 +189,7 @@ EXEC usp_GetConstructorPitStopRankings
 
 -- #1 Exploratory Query #1 Transformation: 
 
-    DROP PROCEDURE IF EXISTS usp_GetDrivers
+    DROP PROCEDURE IF EXISTS usp_GetDrivers;
 
     GO
 
@@ -221,11 +222,13 @@ EXEC usp_GetConstructorPitStopRankings
             d.dob,
             d.nationality
         ORDER BY points DESC
-    END
+    END;
+
+    GO
 
 -- #2 Exploratory Query #2 Transformation:
 
-    DROP PROCEDURE IF EXISTS usp_GetTeams
+    DROP PROCEDURE IF EXISTS usp_GetTeams;
 
     GO
 
@@ -261,11 +264,13 @@ EXEC usp_GetConstructorPitStopRankings
             c.nationality,
             trw.Race_Wins
         ORDER BY points DESC
-    END
+    END;
+
+    GO
 
 -- #3 Exploratory Query #3 Transformation: 
 
-    DROP PROCEDURE IF EXISTS usp_GetRaces
+    DROP PROCEDURE IF EXISTS usp_GetRaces;
 
     GO
 
@@ -306,7 +311,9 @@ EXEC usp_GetConstructorPitStopRankings
             c.name,
             c.country
         ORDER BY r.date DESC
-    END
+    END;
+
+    GO
 
 --------------------------------------------------------------------------------------------------------------------------
 
@@ -317,7 +324,7 @@ EXEC usp_GetConstructorPitStopRankings
 
 -- #4 Creating view to separate by era:
 
-    DROP VIEW IF EXISTS vRegulationEras
+    DROP VIEW IF EXISTS vRegulationEras;
 
     GO
 
@@ -339,7 +346,7 @@ EXEC usp_GetConstructorPitStopRankings
         END AS era_name
             -- Top drivers such as Verstappen have joked that the current regulations remind them of Mario Kart boost mushrooms.
             -- We'll go with that name for era 4. The actual term is "Active Aero".
-        FROM races
+        FROM races;
 
     GO
 
@@ -347,7 +354,7 @@ EXEC usp_GetConstructorPitStopRankings
 
 -- #5 Which drivers dominated accross the regulation changes? 
 
-DROP PROCEDURE IF EXISTS usp_GetDriverEraPoints
+DROP PROCEDURE IF EXISTS usp_GetDriverEraPoints;
 
 GO
 
@@ -390,13 +397,13 @@ BEGIN
         BEGIN
             SELECT 'Select 1 through 4' AS Message;
         END
-END
+END;
 
 GO
 
 -- #6 Which teams were dominant in the constructor championships accross the eras?
 
-DROP PROCEDURE IF EXISTS usp_GetConstructorEraDominance
+DROP PROCEDURE IF EXISTS usp_GetConstructorEraDominance;
 
 GO
 
@@ -436,13 +443,13 @@ BEGIN
         BEGIN
             SELECT 'Select 1 through 4' AS Message;
         END
-END
+END;
 
 GO
 
 -- #7 Which drivers were dominant in the driver championships accross the eras?
 
-DROP PROCEDURE IF EXISTS usp_GetDriverEraDominance
+DROP PROCEDURE IF EXISTS usp_GetDriverEraDominance;
 
 GO
 
@@ -483,7 +490,9 @@ BEGIN
         BEGIN
             SELECT 'Select 1 through 4' AS Message;
         END
-END
+END;
+
+GO
 
 --------------------------------------------------------------------------------------------------------------------------
 
@@ -498,9 +507,9 @@ END
         COUNT(Nationality) AS Drivers
     FROM drivers
     GROUP BY Nationality
-    ORDER BY Drivers DESC
+    ORDER BY Drivers DESC;
 
-DROP PROCEDURE IF EXISTS usp_GetCountryDrivers
+DROP PROCEDURE IF EXISTS usp_GetCountryDrivers;
 
 GO
 
@@ -603,13 +612,15 @@ BEGIN
         GROUP BY 
             cm.Country,
             t3.Top3
-        ORDER BY DriverCountBucket ASC, Points DESC, DriverCount DESC, Country ASC;
+        ORDER BY DriverCountBucket ASC, Points DESC, DriverCount DESC, Country ASC
 
-END
+END;
+
+GO
 
 -- #11 Is the home race curse real? Match drivers and their home races to analyze performance in non point scoring race (outside top 10)
 
-DROP PROCEDURE IF EXISTS usp_GetHomeCurse
+DROP PROCEDURE IF EXISTS usp_GetHomeCurse;
 
 GO
 
@@ -722,12 +733,15 @@ BEGIN
     JOIN AwayStats a
     ON h.driverId = a.driverId
     ORDER BY Home_vs_Away_DNF_Pct DESC, Home_vs_Away_AvgPos_Diff DESC
-END
+END;
+
+GO
+
 --------------------------------------------------------------------------------------------------------------------------
 
 -- #12 Which Formula 1 drivers are most likely to win a race when starting from pole position?
 
-DROP PROCEDURE IF EXISTS usp_GetPoleToWin
+DROP PROCEDURE IF EXISTS usp_GetPoleToWin;
 GO
 
 CREATE PROCEDURE usp_GetPoleToWin
@@ -744,14 +758,14 @@ AS
         GROUP BY d.code, d.forename, d.surname
         HAVING COUNT(*) >= 5
         ORDER BY WinRatePercent DESC, WinsFromPole DESC;
-    END
+    END;
 GO
 
 --------------------------------------------------------------------------------------------------------------------------
 
 -- #13 How often does the pole-sitter finish on the podium at each Grand Prix (minimum 5 races)?
 
-DROP PROCEDURE IF EXISTS usp_GetPoleToPodium
+DROP PROCEDURE IF EXISTS usp_GetPoleToPodium;
 GO
 
 CREATE PROCEDURE usp_GetPoleToPodium
@@ -769,14 +783,14 @@ AS
         GROUP BY ra.name
         HAVING COUNT(*) >= 5
         ORDER BY PodiumRatePercent DESC;
-    END
+    END;
 GO
 
 --------------------------------------------------------------------------------------------------------------------------
 
 -- #14 HAM VER BOT dominance: Analyze how many GPs did this famous trio take the podium.
 
-DROP PROCEDURE IF EXISTS usp_GetTrioPodiums
+DROP PROCEDURE IF EXISTS usp_GetTrioPodiums;
 GO
 
 CREATE PROCEDURE usp_GetTrioPodiums
@@ -823,7 +837,7 @@ BEGIN
     GROUP BY raceId, Season, RaceName
     HAVING COUNT(DISTINCT DriverCode) = 3
     ORDER BY Season;
-END
+END;
 GO
 
 
@@ -831,7 +845,7 @@ GO
 
 -- #15 Which constructors have the fastest pit stops based on average pit-stop duration?
 
-DROP PROCEDURE IF EXISTS usp_GetConstructorPitStopRankings
+DROP PROCEDURE IF EXISTS usp_GetConstructorPitStopRankings;
 GO
 
 CREATE PROCEDURE usp_GetConstructorPitStopRankings
@@ -852,7 +866,7 @@ AS
         GROUP BY c.name
         HAVING COUNT(*) >= 50
         ORDER BY SpeedRank ASC;
-    END
+    END;
 GO
 
 --------------------------------------------------------------------------------------------------------------------------
