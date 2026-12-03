@@ -6,7 +6,7 @@ The raw CSVs were downloaded from Kaggle (URL: https://www.kaggle.com/datasets/j
 
 The goal of this project was to mainly analyze team and driver performance through the different Formula 1 Eras, to determine which drivers and constructors were dominant during each era. In this 2006 - 2026 subset of the data, there are 4 distinct eras.
 
-In addition to the previous goal, we also wanted to check on popular online references about F1: The driver "home race curse", as well as the HAM (Lewis Hamilton) VER (Max Verstappen) BOT (Valteri Bottas) dominance, which viewers mentioned caused screen damage on televisions because of how long they dominated races for.
+In addition to the previous goal, we also wanted to check on popular online references about F1: The driver "home race curse", as well as the HAM (Lewis Hamilton) VER (Max Verstappen) BOT (Valtteri Bottas) dominance, which viewers mentioned caused screen damage on televisions because of how long they dominated races for.
 
 After the initial round of prompts, a prompt asking what tool we could use to generate an ER diagram to reference while working on the queries, and Antigravity (Neon Very High) generated the diagrams.
 
